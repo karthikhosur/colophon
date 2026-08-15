@@ -1,43 +1,41 @@
-# Interactive Demo
+# Demos
 
-A **self-contained, client-side** demonstration of the content-channel watermark.
-No server, no build step, no API key — all the logic runs in the browser.
+Two ways to see Colophon, for two different purposes.
 
-## Run it
+## `app.py` — the practical test tool (recommended)
 
-- **Locally:** just open `index.html` in any modern browser.
-  (Some browsers block `file://` for security; if so, serve it:
-  `python -m http.server` in this folder, then visit `http://localhost:8000`.)
-- **On the web:** enable **GitHub Pages** for this repo (Settings → Pages →
-  deploy from `main` / `/demo`), and share the resulting URL.
+A simple **Streamlit** app that runs the **real** library on **real LLM text**:
+enroll users → generate a watermarked answer for a chosen user → paraphrase the
+leak (or round-trip translate it) → trace it back. This is the one to use if you
+want to actually test the algorithm.
 
-## What it shows
+```bash
+pip install -r ../requirements.txt streamlit
+export OPENROUTER_API_KEY=sk-or-...          # any OpenAI-compatible key works
+streamlit run app.py
+```
 
-You choose a leaking user; the demo generates their watermarked messages (which
-near-equivalent atoms get selected, and in what order), applies an attack to the
-leak, and runs the detector — visualising the whole traitor-tracing loop:
+It uses:
+- the actual `colophon` library for **encoding and detection** (the detector runs
+  locally on a small sentence-embedding model — downloaded on first use);
+- your API key only for **generation and the paraphrase attacks**.
 
-- **Keyed atom map** — the secret-key-dependent green/red assignment for the
-  selected user, with the atoms chosen this session highlighted.
-- **Leaked messages** — the atoms per message, as the detector sees them after
-  the attack.
-- **Detection** — per-user fused z-scores, the accusation line (z = 4.45), the
-  top suspect, and the verdict.
+Four steps in the UI: **1** build the atom library + enroll users, **2** generate
+a watermarked leak for a user, **3** attack it, **4** trace it — with the per-user
+detection scores and the accusation verdict. Change the topic, the number of
+users/messages, the attack, and the detector embedder in the sidebar.
 
-Try the attacks to see the paper's findings live:
+## `index.html` — the zero-setup concept visualizer
 
-| Attack | What happens |
-|---|---|
-| None / Drop atoms | Traced decisively; more messages restore evidence. |
-| **Reorder (shuffle)** | The ordering channel dies, but **selection is immune** and stays the top signal. |
-| Paraphrase | Recognition weakens, but innocents are (almost) never accused. |
-| **Pool-aware swap** | The mark is **erased at near-zero cost** — the scheme's sharpest limitation, demonstrated honestly. |
+A self-contained browser page (no server, no key, no install) that **illustrates
+how the mechanism works** on toy atoms — the keyed green/red map, selection vs.
+ordering channels, and the pool-aware break. Good for understanding; not for
+testing on real text (it's a cryptographically-simplified simulation).
 
-## Honesty note
+Open `index.html` directly, or host it on **GitHub Pages**
+(`https://<you>.github.io/colophon/demo/`).
 
-This is an *illustrative, cryptographically-simplified* simulation: it uses a fast
-string hash in place of HMAC and exact atom identities in place of the paper's
-sentence-embedding canonicalizer on real LLM text. The qualitative behaviour —
-exact-null detection, channel complementarity, √n message growth, and the
-pool-aware break — matches the full system evaluated in the paper. For the real
-thing, see [`../chatwatermark.py`](../chatwatermark.py) and the experiments.
+---
+
+Which to use: **`app.py` to test the algorithm; `index.html` to understand it.**
+For the full evaluation and honest limits, see the [paper](../paper/main.pdf).

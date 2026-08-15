@@ -1,16 +1,22 @@
-# Content-Channel Watermarking
+# Colophon
 
-**Per-user traitor tracing for LLM chatbot text that survives paraphrase.**
+**A content-channel watermark for per-user traitor tracing in LLM chatbot text —
+a signature that survives paraphrase.**
+
+> *A colophon is the inscription that traditionally identifies who produced a
+> text. This one is invisible, keyed to each user, and lives in the content
+> choices an answer makes rather than its words.*
 
 This repository is the code and data supplement for the paper
-*Content-Channel Watermarking: Per-User Traitor Tracing for Chatbot Text that
-Survives Paraphrase* (Karthik Hosur, 2026). It contains a self-contained library
-(`chatwatermark.py`), the full experiment suite behind every figure in the paper,
+*Colophon: Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase*
+(Karthik Hosur, 2026). It contains a self-contained library
+(`colophon.py`), the full experiment suite behind every figure in the paper,
 the paper source and PDF, and an interactive browser demo.
 
-> **▶ Try the demo:** open [`demo/index.html`](demo/index.html) in any browser
-> (or host it on GitHub Pages). No install, no API key — it simulates the whole
-> traitor-tracing loop client-side.
+> **▶ Test it:** `streamlit run demo/app.py` runs the **real** library on real LLM
+> text — enroll users, generate a watermarked answer, paraphrase the leak, and
+> trace it back (needs an API key). For a zero-setup **concept visualizer**, open
+> [`demo/index.html`](demo/index.html) in any browser. See [`demo/`](demo/).
 
 ---
 
@@ -71,9 +77,9 @@ pip install -r requirements.txt
 ```
 
 ```python
-from chatwatermark import ChatWatermark
+from colophon import Colophon
 
-wm = ChatWatermark(secret_key=b"owner-secret", n_users=100,
+wm = Colophon(secret_key=b"owner-secret", n_users=100,
                    embedder="BAAI/bge-base-en-v1.5", code="tardos")
 
 # 1. register a pool of near-equivalent content atoms (per topic)
@@ -95,13 +101,13 @@ wm.verify(leaked_texts, user_id=7)       # -> is_match, z, ...
 Key methods: `add_atoms`, `select_diverse` (k-center pools), `generate`,
 `recover_atoms`, `accuse`, `verify`, `calibrate_threshold`. The detector uses
 position-collapse scoring and adaptive guarded fusion (both derived in the paper),
-with a K=3 Bonferroni threshold. See `demo_chatwatermark.py` for an end-to-end run.
+with a K=3 Bonferroni threshold. See `demo_colophon.py` for an end-to-end run.
 
 ## Repository layout
 
 ```
-chatwatermark.py            The library: add_atoms / generate / accuse / verify
-demo_chatwatermark.py       End-to-end library demo (needs an LLM via .env)
+colophon.py            The library: add_atoms / generate / accuse / verify
+demo_colophon.py       End-to-end library demo (needs an LLM via .env)
 
 ordering_channel.py         Ordering channel + exact-null tests
 selection_channel.py        Selection channel + surplus curve
@@ -185,9 +191,9 @@ formal statement is tagged **[PROVEN] / [SEMI-FORMAL] / [EMPIRICAL] / [OPEN]**.
 ## Citation
 
 ```bibtex
-@article{hosur2026contentchannel,
-  title  = {Content-Channel Watermarking: Per-User Traitor Tracing for Chatbot
-            Text that Survives Paraphrase},
+@article{hosur2026colophon,
+  title  = {Colophon: Per-User Traitor Tracing for Chatbot Text that Survives
+            Paraphrase},
   author = {Hosur, Karthik},
   year   = {2026}
 }

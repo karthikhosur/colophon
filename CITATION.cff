@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Content-Channel Watermarking: Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase"
+title: "Colophon: Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase"
 authors:
   - family-names: Hosur
     given-names: Karthik
@@ -8,7 +8,7 @@ authors:
     affiliation: TalentMicro
 type: article
 year: 2026
-repository-code: "https://github.com/karthikhosur/content-channel-watermark"
+repository-code: "https://github.com/karthikhosur/colophon"
 abstract: >-
   A keyed, per-user traitor-tracing watermark for LLM chatbot text that embeds
   the signature in content decisions (which near-equivalent content atoms appear

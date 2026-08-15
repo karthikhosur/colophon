@@ -1,5 +1,5 @@
 """
-chatwatermark - keyed, paraphrase-robust traitor-tracing for chatbot text.
+colophon - keyed, paraphrase-robust traitor-tracing for chatbot text.
 
 Consolidates the validated pieces of the research prototype into one library
 with an encode() / accuse() API. The watermark is a per-user codeword embedded
@@ -46,7 +46,7 @@ from typing import Callable, Iterable, Sequence
 
 import numpy as np
 
-__all__ = ["ChatWatermark", "AccuseResult", "Detection"]
+__all__ = ["Colophon", "AccuseResult", "Detection"]
 
 # Sensible per-embedder match thresholds (calibrate_threshold overrides these).
 DEFAULT_THRESHOLDS = {
@@ -101,7 +101,7 @@ class AccuseResult:
 # The watermark
 # ----------------------------------------------------------------------
 
-class ChatWatermark:
+class Colophon:
     def __init__(
         self,
         secret_key: bytes,

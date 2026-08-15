@@ -11,6 +11,9 @@ datasets>=2.19
 accelerate>=1.1
 matplotlib>=3.7
 
+# Interactive test app (demo/app.py)
+streamlit>=1.30
+
 # Note: LLM generation/attacks call OpenRouter over stdlib urllib (no extra dep).
 # Set OPENROUTER_API_KEY in a .env file (see .env.example) to run generation.
 # Pure-analysis scripts (e.g. realtext_v2_largenull.py, realtext_v2_ci.py) need

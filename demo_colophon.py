@@ -8,7 +8,7 @@ unwatermarked text are not accused.
 """
 
 import numpy as np
-from chatwatermark import ChatWatermark
+from colophon import Colophon
 import realtext_bridge as rb   # only for its OpenRouter LLM client
 
 SLEEP_ATOMS = [
@@ -71,7 +71,7 @@ def natural_answer(seed):
 
 
 def main():
-    wm = ChatWatermark(secret_key=b"owner-demo-key-v1", codeword_len=128,
+    wm = Colophon(secret_key=b"owner-demo-key-v1", codeword_len=128,
                        n_users=100, embedder="BAAI/bge-base-en-v1.5",
                        code="random", seed=0)
     atom_ids = wm.add_atoms(SLEEP_ATOMS, namespace="sleep")
