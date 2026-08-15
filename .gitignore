@@ -1,0 +1,36 @@
+# Secrets — NEVER commit
+.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# LLM response cache + embeddings (large; regenerated on run)
+realtext_cache/
+gen_cache*.json
+*.npy
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Fine-tuned embedder checkpoints (large; reproducible)
+adapter_minilm/
+*.safetensors
+*.bin
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc
+paper/main.txt
+
+# OS
+.DS_Store
+Thumbs.db

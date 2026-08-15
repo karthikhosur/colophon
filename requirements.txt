@@ -1,0 +1,17 @@
+# Core (required for the chatwatermark library detection/analysis paths)
+numpy>=1.24
+
+# Embedding canonicalizer (required for real-text detection; ~CPU-friendly)
+sentence-transformers>=2.7
+torch>=2.0
+
+# Experiment reproduction (LLM generation, datasets, plots, embedder fine-tuning)
+transformers>=4.40
+datasets>=2.19
+accelerate>=1.1
+matplotlib>=3.7
+
+# Note: LLM generation/attacks call OpenRouter over stdlib urllib (no extra dep).
+# Set OPENROUTER_API_KEY in a .env file (see .env.example) to run generation.
+# Pure-analysis scripts (e.g. realtext_v2_largenull.py, realtext_v2_ci.py) need
+# only numpy and run without an API key.

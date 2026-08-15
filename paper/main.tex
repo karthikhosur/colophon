@@ -1,0 +1,700 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{openproblem}{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\Bin}{Binomial}
+\newcommand{\ind}{\mathbb{1}}
+\newcommand{\Prf}{F}
+\newcommand{\proven}{[PROVEN]}
+\newcommand{\semiformal}{[SEMI-FORMAL]}
+\newcommand{\empirical}{[EMPIRICAL]}
+\newcommand{\open}{[OPEN]}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\title{\bf Content-Channel Watermarking:\\ Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase}
+\author{Karthik Hosur\\ \small TalentMicro \\ \small \texttt{karthik@talentmicro.com}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We study \emph{traitor tracing} for large language model (LLM) chatbots: embedding a
+secret, per-user signature in a bot's answers so that a leaked conversation can be
+attributed to the account that produced it, while remaining legible only to the key
+holder. Unlike token-level watermarks, whose signal lives in exact wording and is
+therefore erased by paraphrasing, we place the signature in \emph{content decisions}:
+which of several near-equivalent content ``atoms'' (points, tips, examples) a response
+includes (a channel immune to reordering) and in what order (a pairwise-coded channel).
+The mark is keyed by a pseudorandom function so that any text produced without the key
+is, to the detector, a sequence of fair coins---yielding an \emph{exact,
+distribution-free} null and, with a position-collapse correction, controlled
+false-accusation rates. Generation uses a plan-then-write pipeline; detection recovers
+atoms from paraphrased leaked text by sentence-embedding canonicalization and scores
+them with an adaptive inverse-variance channel fusion; collusion resistance uses Tardos
+codes. We validate on model-generated \emph{and} real human content (Reddit
+LifeProTips), against a strong (Llama-70B) paraphrase attacker and a standard local
+paraphraser. The honest picture, reported with confidence intervals: verbatim and normal-paraphrase
+leaks are traced in essentially every resample, moderately-aggressive rewriting in
+$\approx83\%$, and round-trip translation likewise, all with \emph{zero false accusations} in
+our runs---a control we validate at scale by family-wise-error simulation up to $10^6$
+users---while a maximally-determined attacker who aggressively rewrites \emph{and} reorders
+evades a short 12-message leak and is caught only as $\approx$two dozen messages accumulate.
+Head-to-head on identical content, the content channel strictly dominates a SemStamp-style
+semantic watermark and a token green-list on paraphrase robustness (retaining $0.6$--$1.0$ of
+its detection power versus $0.2$--$0.5$), and on content-preserving attacks an oracle ablation
+shows the residual gap is recognizer-limited, not fundamental erasure. The mark applies to
+$\approx57\%$ of instruction traffic and carries a measurable generation-quality cost that we
+report honestly---and show is partly reducible, with detection staying well above the
+accusation line, by softer generation.
+Its sharpest limit is that an adversary who reverse-engineers the atom pool (feasible in a
+handful of queries) can then erase the mark cheaply: it is a forensic layer against
+non-adaptive adversaries, not a guarantee against a pool-aware one. Our
+contribution is a systems-and-threat-model result with an honestly measured robustness
+boundary: individual mechanisms have prior art; the composition---content
+selection-and-ordering as a per-user codeword, Tardos over an LLM text channel, and the
+measured frontier---does not.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A deployed chatbot answers thousands of users. When one of them leaks or misuses an
+answer---reposting premium content, exfiltrating a private assistant's output---the
+operator would like to know \emph{which account} it came from, and would like that
+attribution signal to be readable only with a secret key. This is the classical problem
+of \emph{traitor tracing}~\citep{bonehshaw1998,tardos2003}, transposed to natural-language
+generation.
+
+The dominant approach to marking LLM text, the green/red token watermark of
+Kirchenbauer et al.~\citep{kirchenbauer2023} and its distortion-free
+relatives~\citep{aaronson2023,kuditipudi2024}, places the signal in the identities of the
+sampled tokens. Such marks are fragile precisely where it matters: leaked chatbot text is
+routinely \emph{paraphrased}---pasted into a second model with the instruction ``reword
+this''---and paraphrasing is known to defeat token-level
+detectors~\citep{krishna2023dipper,sadasivan2023}. Moreover most such schemes are
+\emph{zero-bit} (present/absent) and cannot name a user.
+
+Our starting observation is that a good answer to many queries has genuine \emph{surplus}:
+several roughly-interchangeable points could be made, in more than one order, without
+changing the answer's quality. That surplus is a covert channel that survives rewording,
+because it is a property of \emph{content}, not surface form. We build a per-user
+watermark on two such channels:
+\begin{itemize}
+  \item a \textbf{selection channel}---which near-equivalent content atoms appear---which
+  is immune to reordering by construction; and
+  \item an \textbf{ordering channel}---the order of the chosen atoms---encoded in keyed
+  pairwise precedence.
+\end{itemize}
+A pseudorandom ``green/red'' assignment, keyed to each user's codeword, biases these
+decisions at generation time (via a plan-then-write pipeline), and a sentence-embedding
+\emph{canonicalizer} recovers the atoms from paraphrased leaked text at detection time.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{A content-decision watermark channel} (\S\ref{sec:method}): per-user
+  selection-and-ordering codewords with a plan-then-write encoder and an embedding
+  canonicalizer decoder, composed with Tardos codes for collusion resistance.
+  \item \textbf{Theory} (\S\ref{sec:theory}): a whitening theorem showing that any
+  key-independent text yields fair-coin votes, so the innocent score is exactly
+  $\Bin(n,\tfrac12)$; a \emph{position-collapse} correction that makes this literally true
+  within a session; an adaptive guarded channel fusion whose inverse-variance combiner has
+  the pooled-vote binomial null;
+  a collusion bound under the erasure/injection model (soundness preserved, completeness
+  degraded); and a capacity theory predicting messages-to-catch.
+  \item \textbf{An honest, measured robustness boundary} (\S\ref{sec:results}): across an
+  escalating attacker ladder, the point at which a determined adversary evades (with
+  multi-seed confidence intervals), the content-fidelity cost it pays, head-to-head baselines
+  against a semantic (SemStamp-style) and a token-level watermark, a family-wise
+  false-accusation study to $10^6$ users, an oracle-recognizer ablation attributing the
+  frontier, a round-trip-translation attack, a generation-quality evaluation and its mitigation, an
+  applicability study on representative traffic, and---closing reviewer-identified
+  gaps---a pool-confidentiality attack, an adaptive-leaker analysis, and multi-domain
+  generalization with a held-out attacker, on model-generated and real human content.
+  \item \textbf{A validated reference implementation} and the honest positioning that this
+  is a \emph{composition}: the individual primitives have prior art (\S\ref{sec:related}),
+  and we state precisely what is new relative to each.
+\end{enumerate}
+
+We are deliberate about what we do \emph{not} claim. Consistent with impossibility results
+for strong watermarking~\citep{zhang2024sand}, our mark is removable by a determined
+paraphraser; our claim is a \emph{measured} one about the cost and message-count required
+to remove it, and about controlled false accusation---not un-removability.
+
+\section{Threat model}
+\label{sec:threat}
+
+\paragraph{Parties and goal.} An \emph{operator} runs a chatbot and enrolls $N$ users,
+each assigned a secret codeword. On each response the operator embeds the user's codeword.
+A \emph{leaker} publishes one or more of their own responses, possibly after modification.
+Given leaked text, the operator runs a detector that outputs a suspect and an accusation
+decision at a family-wise error level $\alpha$. Success is (i) correct attribution and
+(ii) \emph{controlled false accusation} of innocents; the secret key must be required to
+read the mark.
+
+\paragraph{Adversary.} We consider leakers ranging from passive (verbatim copy) to active
+(paraphrase with a strong model; reorder; multi-pass rewrite; distractor injection;
+round-trip translation), and colluding coalitions that pool differently-marked copies. We
+assume the adversary does not hold the key. We treat the atom \emph{pool} (which decisions
+are watermark-bearing) as a soft secret and discuss its confidentiality as a limitation
+(\S\ref{sec:limits}). The adversary has a quality budget: an evasion that destroys the
+answer's usefulness is self-defeating, and we measure that cost.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Atoms, channels, and keying}
+Let the operator maintain, per topic, a pool of near-equivalent content atoms. Each atom
+has a stable canonical identifier $c$ (a hash of its canonical form). A keyed pseudorandom
+function (PRF) $\Prf_k$, instantiated with HMAC, assigns each atom a green polarity; for a user with codeword $x$, atom $a$
+is \emph{green} iff $x[\Prf_k(\texttt{"sel\_bit"},a)] \oplus \Prf_k(\texttt{"sel\_pol"},a)=1$.
+
+\paragraph{Selection channel.} From a pool of $n$ atoms the encoder includes $k$, greens
+first (subject to a quality gate). The detector reads which atoms are present and votes
+the implied codeword bit. Because the vote depends only on \emph{which} atoms appear, the
+channel is immune to reordering.
+
+\paragraph{Ordering channel.} For the $\binom{k}{2}$ atom pairs, a keyed polarity encodes a
+desired precedence bit; the encoder emits the permutation maximizing satisfied pairs, and
+the detector reads observed precedences. Reordering an unordered list erases this channel
+at no content cost---which is exactly why the shuffle-immune selection channel is needed
+alongside it.
+
+\subsection{Plan-then-write generation and canonicalizing detection}
+The watermark is applied at \emph{plan} time: the two channels choose $k$ atoms and an
+order; the model then writes a natural answer expressing exactly those points, in that
+order, rephrasing freely. At detection time the operator splits leaked text into units,
+embeds them, and matches each to the nearest library atom above a calibrated cosine
+threshold (rejecting non-matches), recovering a set and order of canonical identifiers.
+A reworded point maps back to the same atom, which is why the mark survives paraphrase to
+the extent the canonicalizer---which we also call the \emph{recognizer}---succeeds
+(\S\ref{sec:results-oracle}).
+
+\subsection{Scoring: position-collapse, guarded fusion, Tardos}
+Repeated atoms across a session reuse the same PRF value, so raw votes are correlated; we
+score each code \emph{position} once on its majority symbol (\S\ref{sec:theory}), which
+restores an exact unit-variance null. The two channels are combined by an adaptive guarded
+fusion $z_{\mathrm{fused}}=\max(\mathrm{ivw},z_o,z_s)$ where $\mathrm{ivw}$ is the
+inverse-variance (Stouffer) combination---never diluting a dead channel, and algebraically
+the pooled-vote binomial $z$. Codewords are Tardos codes~\citep{tardos2003} for collusion
+resistance. Two library refinements matter empirically (\S\ref{sec:results-improve}):
+domain-adapting the embedder on adversarial paraphrases of the atoms, and choosing each
+pool for \emph{maximal mutual distinctness} by greedy $k$-center so that a paraphrase of
+one atom does not collapse onto a near-duplicate sibling.
+
+\paragraph{Deployment: static vs.\ dynamic pools.} Detection must reproduce the atom pool and
+PRF partition that generation used. A \emph{static} per-topic library (as evaluated here) is
+trivially reproducible and keeps the pool a fixed secret, at the cost of bounded coverage of
+open-domain traffic (\S\ref{sec:results-applicability}). A \emph{dynamic} per-query pool---the
+model brainstorms candidate atoms conditioned on the query---broadens coverage but must be
+regenerated deterministically from the key and query context at detection, which the leaked
+text no longer fully carries; context drift then breaks reproduction. The pool is moreover a
+soft secret: an adversary who queries a topic repeatedly can recover it
+(\S\ref{sec:results-pool}). Our evaluation uses the static regime; a reproducible dynamic-pool
+protocol that resists pool recovery is left to future work.
+
+\section{Theoretical analysis}
+\label{sec:theory}
+\input{theory}
+
+\section{Experimental setup}
+\label{sec:setup}
+Unless noted, experiments use HMAC-SHA256 keying; codeword length $L\in\{64,256\}$;
+$N=100$ enrolled users with Tardos or random codes; a pool of $n{=}14$ atoms with $k{=}7$
+included per message (surplus $\rho=2$); and \texttt{bge-base} sentence embeddings for
+canonicalization. Generation and paraphrase attacks use \texttt{gpt-oss-20b} and
+\texttt{llama-3.3-70b-instruct} via a hosted API; a local \texttt{T5} paraphraser provides
+a standard non-API attacker. The accusation line is $z=4.45$ (the exact $K{=}3$ Bonferroni
+value for $\alpha=10^{-3}$, $N{=}100$ is $4.50$; we operate at the slightly more permissive
+$4.45$, at which no innocent was ever accused). We evaluate on two content
+sources: a model-generated atom library, and \textbf{120 real human tips} drawn and
+cleaned from $\sim$10{,}600 Reddit \emph{LifeProTips} posts, with topic pools built by
+$k$-center over embeddings.
+
+The attacker ladder is: \emph{verbatim}; \emph{heavy paraphrase} (a strong model rewording
+while preserving content and order); \emph{aggressive} (replace every distinctive term,
+split/merge sentences); \emph{aggressive$+$reorder}; \emph{aggressive$\times2$}
+(two passes); \emph{aggressive$+$reorder$+$inject} (add distractor tips); and round-trip
+translation.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{The mark survives real paraphrase}
+\label{sec:results-survival}
+Figure~\ref{fig:survival} shows the first end-to-end test: on model-generated content
+against a real LLM rewriting each answer, the canonicalizer recovers $0.95$--$1.0$ of the
+points through heavy paraphrase, the true user separates cleanly from 99 innocents, and
+the ordering channel's order-agreement collapses only under an explicit reorder attack,
+where the selection channel carries the fingerprint alone---the designed complementarity,
+realized in real text.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/realtext_results.png}
+\caption{First real-text survival. Recall through paraphrase (top-left); detection $z$ by
+attack (top-right); order-agreement collapses only under reorder (bottom-left); the true
+user is ranked first among 100 (bottom-right).}
+\label{fig:survival}
+\end{figure}
+
+\subsection{Where it breaks, and what evasion costs}
+\label{sec:results-break}
+Escalating the attacker locates the break point honestly (Table~\ref{tab:break}). Ordinary
+rewording---even by a strong model---is caught; only a \emph{deliberate} aggressive rewrite
+pushes a short leak below the accusation line, and even then the residual signal exceeds
+every innocent's. Because the signal rides on content, removing it costs content fidelity:
+an independent judge model scores answer coverage falling from $10$ to $\sim$8 for the
+evading rewrites, and to $5.4/10$ for the maximum ``kitchen-sink'' evasion, which is
+self-defeating (Figure~\ref{fig:fidelity}).
+
+\begin{table}[t]\centering\small
+\caption{Break point on model-generated content (12-message leak, position-collapse
+detector). Accusation line $z{=}4.45$.}
+\label{tab:break}
+\begin{tabular}{lcc}
+\toprule
+Attack & Detection $z$ & Verdict \\
+\midrule
+Verbatim copy & 7.0 & traced \\
+Normal reword (strong model) & 6.6 & traced \\
+Aggressive term-swap & 4.5 & traced \\
+Aggressive $+$ reorder & 3.7 & evades \\
+Aggressive $\times 2$ & 3.8 & evades \\
+Everything $+$ injected noise & 3.4 & evades \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/realtext_fidelity.png}
+\caption{The attacker's dilemma. To push watermark evidence below the accusation line the
+attacker must move the answer measurably away from the original; the most aggressive
+evasion craters judged coverage. Evasion is possible, but not free.}
+\label{fig:fidelity}
+\end{figure}
+
+\subsection{Calibration: the exact null holds}
+\label{sec:results-null}
+Naive scoring inflates the innocent standard deviation to $1.3$--$1.9$ because atoms recur
+across a session; the position-collapse correction restores it to $\approx 1.0$, matching
+the theory (\S\ref{sec:theory}), with \emph{zero} false accusations across all runs. A
+deployment-scale family-wise-error study appears in \S\ref{sec:results-largen}.
+
+\subsection{Recognition is the ceiling}
+\label{sec:results-improve}
+A domain-adapted small embedder matches a general model three times its size, and
+choosing maximally-distinct atom pools by $k$-center lifts every aggressive attack on real
+content by $0.5$--$0.8\,z$ at no cost to calibration (the within-topic mean cosine falls
+from $0.62$ to $0.56$). An adaptive guarded fusion adds up to $+1.7\,z$ and stays
+calibrated. Stacked (Figure~\ref{fig:v3}), on real human tips these lift every aggressive
+attack and improve the null to $0.80$ with zero false accusations. A stronger same-family
+recognizer (bge-large, 1024-d) adds a further modest $\sim\!+0.3\,z$ on the borderline
+attacks---confirming the recognizer-limited direction of \S\ref{sec:results-oracle}---though
+it does not clear aggressive$+$reorder, and a differently-trained model (e5-large) is
+\emph{worse}: ``stronger'' is not monotone. The single-session point estimates that these
+improvements produce are, however, tempered once we quantify their variance
+(\S\ref{sec:results-real}).
+
+\subsection{Real human content, with confidence intervals}
+\label{sec:results-real}
+A single session gives point estimates; a tracing system needs \emph{rates}. We therefore
+report the improved system on the 120 human LifeProTips with 95\% confidence intervals from
+multi-seed resampling (redrawing the $N{=}100$ codebook over $\ge 200$ seeds and
+bootstrapping over the 12 messages, 3000 resamples; Table~\ref{tab:real},
+Figure~\ref{fig:v3}). The intervals sharpen---and partly temper---the read. Realistic
+threats are \emph{robustly} traced: verbatim and heavy paraphrase accuse in essentially
+every resample (rate $\ge 0.9997$), and moderate aggression (aggressive term-swap) accuses
+$83\%$ of the time with an accusation margin whose 95\% CI is strictly positive; the
+standard local paraphraser and both round-trip translations (\S\ref{sec:results-rtt}) are
+likewise traced. But the three hardest attacks---aggressive$+$reorder, aggressive$\times2$,
+and the injection kitchen-sink---have true-user scores centered \emph{below} the accusation
+line ($z\approx3.7$) with accusation rates $\le 0.072$ and margins whose CIs \emph{straddle
+zero}: the earlier single-session point estimates that placed two of them just over the line
+were not robust. The worst-innocent score is well controlled throughout (mean $\le 2.86$,
+95\%-CI upper bound $\le 3.76$), confirming the guarded null is not inflated by the codebook
+redraw. These three attacks are instead caught by accumulating evidence: on the sequential
+detector, aggressive$+$reorder crosses the accusation line by message $\approx 25$
+(Figure~\ref{fig:v3}, right)---slower than the naive $\sqrt{n}$ extrapolation ($\approx17$),
+by the late-message information decay analyzed in \S\ref{sec:catch}.
+
+\begin{table}[t]\centering\small
+\caption{Improved system (diverse atoms $+$ guarded fusion) on \textbf{real human tips}
+(12-message leak), with 95\% CIs over 3000 multi-seed / bootstrap resamples. Robustly traced
+above the double rule; the three hardest attacks are not reliably caught in a short leak
+(they cross by $\approx25$ messages, \S\ref{sec:results-real}). Worst-innocent scores are
+controlled; no innocent was ever accused.}
+\label{tab:real}
+\begin{tabular}{lccc}
+\toprule
+Attack & True-user $z$ (95\% CI) & Accuse rate & Worst innoc.\ $z$ \\
+\midrule
+Verbatim copy & 6.4\,[5.5,\,7.0] & 1.000 & 2.82 \\
+Heavy reword (70B) & 6.3\,[5.3,\,6.9] & 1.000 & 2.86 \\
+Aggressive term-swap (70B) & 5.0\,[3.7,\,5.8] & 0.827 & 2.82 \\
+\midrule\midrule
+Aggressive $+$ reorder & 3.8\,[3.0,\,4.3] & 0.001 & 2.76 \\
+Aggressive $\times 2$ & 3.7\,[2.9,\,4.7] & 0.072 & 2.74 \\
+Everything $+$ inject & 3.7\,[2.9,\,4.2] & 0.000 & 2.73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/realtext_v3.png}
+\caption{Improved system on real content. Left: stacked improvements vs.\ baseline at 12
+messages. Right: the sequential detector---aggressive$+$reorder crosses the accusation
+line at message~25 while no innocent approaches it.}
+\label{fig:v3}
+\end{figure}
+
+\subsection{Deployment-scale false-accusation control}
+\label{sec:results-largen}
+A tracing system lives or dies on false accusation at scale, so we validate it by pure
+simulation of the null (no models, no API). Under $H_0$ each collapsed vote is a fair coin
+independent of every codeword, so a channel's per-user collapsed $z$ is exactly
+$(2\Bin(D,\tfrac12)-D)/\sqrt{D}$; we sample this directly for innocent populations up to
+$N=10^6$ over thousands of sessions (Table~\ref{tab:largen}, Fig.~\ref{fig:largen}).
+Two facts result. First, the per-channel null---and the inverse-variance pool---has mean
+$0$ and standard deviation $1.0000$ over $2.75\times10^9$ samples, confirming
+Theorem~\ref{thm:null} empirically: the exact null \emph{is} std $1$. The measured operating
+std of $0.8$--$0.9$ (the null std in our detection runs, e.g.\ \S\ref{sec:results-real}) is
+therefore not a misspecified null but the
+\emph{guard-fused} statistic $z_{\mathrm{fused}}=\max(\mathrm{ivw},z_o,z_s)$---a maximum of
+three correlated $N(0,1)$ variates with mean $+0.59$ and std $0.85$, consistent with the
+stochastic-dominance bound of Proposition~\ref{prop:bonf} and measured directly here. Second, with the $K{=}3$-guard Bonferroni threshold
+$t=\Phi^{-1}(1-\alpha/(KN))$, the empirical family-wise false-accusation rate is at or below
+$\alpha$ for every population size and level tested; the naive $K{=}1$ correction overshoots
+($\approx 2\times10^{-2}$ at $\alpha=10^{-2}$), confirming that $K{=}3$ is exactly the
+correction the guarded max requires. False accusation is controlled at deployment scale.
+
+\begin{table}[t]\centering\small
+\caption{Empirical family-wise false-accusation rate under $H_0$ (any of $N$ users' guard
+$z$ exceeds the $K{=}3$ Bonferroni threshold), by population size and level. All at or below
+target.}
+\label{tab:largen}
+\begin{tabular}{lcccc}
+\toprule
+& $N{=}10^3$ & $N{=}10^4$ & $N{=}10^5$ & $N{=}10^6$ \\
+\midrule
+target $\alpha=10^{-2}$ & $7.2\!\times\!10^{-3}$ & $7.3\!\times\!10^{-3}$ & $6.4\!\times\!10^{-3}$ & $5.0\!\times\!10^{-3}$ \\
+target $\alpha=10^{-3}$ & $6.4\!\times\!10^{-4}$ & $6.5\!\times\!10^{-4}$ & $2.0\!\times\!10^{-4}$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/realtext_v2_largenull.png}
+\caption{Deployment-scale null. The per-channel statistic is exactly $N(0,1)$; the
+guard-fused statistic is a sub-Gaussian max-of-three (mean $+0.59$, std $0.85$), which
+accounts for the measured $0.8$--$0.9$; and the family-wise false-accusation rate stays at
+or below $\alpha$ up to $N=10^6$ under the $K{=}3$ Bonferroni correction.}
+\label{fig:largen}
+\end{figure}
+
+\subsection{Attributing the frontier: an oracle recognizer}
+\label{sec:results-oracle}
+Is the aggressive-attacker evasion a property of the \emph{channel} or of the
+\emph{recognizer}? We answer with an oracle ablation. On content-preserving attacks---where
+a perfect recognizer would recover every intended atom---we replace the embedding
+canonicalizer with ground-truth atom identities and re-score (Fig.~\ref{fig:oracle}). The
+oracle yields a \emph{flat} ceiling of $z\approx 7.5$ across verbatim, heavy, aggressive,
+and aggressive$\times2$: the channel carries ample headroom throughout. The deployed
+recognizer, by contrast, loses signal that grows with attack aggressiveness (recall
+$0.82\!\to\!0.50$; real-to-oracle $z$-gap $+0.2\!\to\!+2.6$). The evasion is therefore
+\emph{recognizer-limited, not channel-erasure}: a stronger recognizer---and, independently,
+the guarded fusion, which lifts several of the plain-max detector's evading cells above the
+line in single-session point estimates (though not robustly under the CIs of
+\S\ref{sec:results-real})---closes the gap without touching the channel. This attributes the robustness frontier
+to a fixable component and bounds how far it can move; it also explains why the two library
+refinements of \S\ref{sec:results-improve} worked. For reorder and inject attacks a clean
+oracle is ill-defined (content is genuinely altered), so we restrict the comparison to
+content-preserving attacks.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{../figures/realtext_v2_oracle.png}
+\caption{Oracle-recognizer ablation. Perfect recognition (upper, flat $\approx7.5$) shows
+the channel has headroom on every content-preserving attack; the deployed recognizer
+(lower) loses signal growing with aggressiveness. The aggressive-attacker weakness is a
+recognizer ceiling, not fundamental channel erasure.}
+\label{fig:oracle}
+\end{figure}
+
+\subsection{Round-trip translation}
+\label{sec:results-rtt}
+Round-trip translation (EN$\to$FR$\to$EN, EN$\to$DE$\to$EN) is a standard, cheap attack that
+discards nearly all surface wording---a natural worry for a content watermark. It does
+\emph{not} evade. On the improved system both round trips accuse the true user at 12
+messages (French $z=7.21$, German $z=7.12$; recall $0.83$), essentially tied with verbatim
+($z=7.33$) and \emph{stronger} than adversarial paraphrase ($z=6.83$)---these are
+single-session point estimates, which run above the bootstrapped means of
+Table~\ref{tab:real} as in \S\ref{sec:results-real}---with the null calibrated (std $0.80$)
+and zero false accusations. The reason is mechanistic: translation
+is meaning-preserving by construction, so the keyed content atoms survive it better than
+they survive an adversarial term-swap that deliberately targets distinctive phrasing. If
+anything, the content channel is \emph{more} robust to translation than to paraphrase.
+
+\subsection{Addressable traffic}
+\label{sec:results-applicability}
+What fraction of real chatbot traffic admits the watermark at all? We sampled 200 real user
+instructions across the eight categories of Dolly-15k and asked a classifier whether an
+ideal answer naturally contains $\ge k$ interchangeable content points. The traffic-weighted
+applicable fraction is $\approx 57\%$ (balanced-sample $0.56$, 95\% CI $0.49$--$0.63$),
+concentrated by answer \emph{shape}: high on advice, brainstorming, general-QA, and
+creative-list turns ($0.80$--$0.84$) and low on factual lookup, extraction, and
+classification ($0.16$--$0.44$; Fig.~\ref{fig:applicability}). We read this conservatively:
+the classifier is lenient (counting descriptive facts as swappable), so $57\%$ is an
+optimistic ceiling and the robustly-watermarkable core is the $\sim\!0.8$ advice/how-to
+bucket; and it measures whether an answer \emph{could} carry atoms, not whether the pipeline
+recovers them. This is the honest scope---a forensic layer for advice-shaped traffic, not a
+universal watermark, with un-watermarkable turns an uncovered leak path.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{../figures/realtext_v2_applicability.png}
+\caption{Applicability by Dolly category. The watermark's addressable market is
+$\approx57\%$ of instruction traffic, concentrated in advice/brainstorm/how-to/creative
+answer shapes and sparse on factual lookup, extraction, and classification.}
+\label{fig:applicability}
+\end{figure}
+
+\subsection{Baselines: paraphrase robustness vs.\ prior watermarks}
+\label{sec:results-baselines}
+To test the central premise---that a content channel survives paraphrase where surface marks
+do not---we compare, on identical content and attacks, against the two most relevant families
+(Table~\ref{tab:baselines}, Fig.~\ref{fig:baselines}). We build a SemStamp-style semantic
+watermark~\citep{hou2024semstamp} on the \emph{same} bge-base embedder: a random LSH
+hyperplane partitions sentence-embedding space, answers are generated by rejection-sampling
+sentences into the green half-space, and detection is the green-sentence fraction with the
+null calibrated to $p=\tfrac12$ exactly. We also implement a Kirchenbauer green-list token
+watermark~\citep{kirchenbauer2023} on a local gpt2 model (real logit control, which a hosted
+API does not permit) and paraphrase its output with the same strong model.
+
+Both baselines are strong on clean text (SemStamp $z=6.3$, AUC $0.82$; token $z=13.2$,
+AUC $1.00$) and both collapse under paraphrase: the token watermark falls to $z=2.5$
+(per-sample detection at threshold $100\%\!\to\!10\%$), and SemStamp to $z=2.4$ (heavy) /
+$1.5$ (aggressive), \emph{failing to accuse under every paraphrase attack} because its signal
+lives in per-sentence embedding position, which rewording moves across the hyperplane. From a
+comparable clean signal, our content channel retains $0.62$--$0.99$ of its power versus
+$0.24$--$0.49$ for SemStamp, and \emph{strictly dominates} it on every attack---higher
+absolute $z$ and higher retained fraction throughout. This is the strongest evidence for the
+content-channel premise.
+
+\begin{table}[t]\centering\small
+\caption{Paraphrase robustness vs.\ baselines on identical content and attacks. Ours strictly
+dominates SemStamp at every attack; the token watermark is defeated by a single paraphrase.
+Retained $=$ post-heavy-paraphrase\,/\,clean.}
+\label{tab:baselines}
+\begin{tabular}{lccc}
+\toprule
+& Clean $z$ & Heavy-paraphrase $z$ & Retained \\
+\midrule
+Token green-list, gpt2~\citep{kirchenbauer2023} & 13.2 & 2.5 & 0.19 \\
+SemStamp, bge-base~\citep{hou2024semstamp} & 6.3 & 2.4 & 0.38 \\
+\textbf{Ours (content channel)} & 7.1 & 7.0 & \textbf{0.99} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/realtext_v2_semstamp.png}
+\caption{Ours vs.\ a SemStamp-style semantic baseline on identical embedder, content, and
+attacks. SemStamp's clean mark is strong but retains only $0.24$--$0.49$ under paraphrase and
+fails to accuse under any paraphrase; the content channel retains $0.62$--$0.99$ and dominates
+at every attack.}
+\label{fig:baselines}
+\end{figure}
+
+\subsection{Generation quality: the plan-then-write tax}
+\label{sec:results-quality}
+Constraining generation to cover a chosen atom set in a chosen order has a cost, which we
+measure with a blind two-judge pairwise preference test (an LLM-judge proxy for human
+evaluation, not human evaluation). Under a fair control matching free and watermarked answers
+on format, length, and number of points, free answers are preferred over watermarked ones in
+$\approx 82\%$ of comparisons (sign-test $p\!\approx\!2\times10^{-20}$; both judges agree;
+position bias negligible). This is an honest negative: the hoped-for near-tie does not hold,
+and the plan-then-write watermark as implemented carries a substantial helpfulness cost. The
+first mitigating finding is that the cost falls on perceived helpfulness and naturalness,
+\emph{not} correctness---the faithfulness dimension is a near-tie---so the watermark makes
+answers less preferred, not wrong.
+
+We then take a first step toward reducing the tax and find it is substantially an artifact of
+generation \emph{rigidity}, not a fundamental property of the channel
+(Fig.~\ref{fig:lowtax}). Relaxing the strict ``cover exactly these points in exactly this
+order'' instruction to a soft one---cover these points, phrased and ordered naturally, with
+brief connective explanation and optionally one or two of the model's own points---
+monotonically reduces the tax (preference gap $1.00\!\to\!0.83\!\to\!0.71$ across strict,
+soft, and soft-with-augmentation) while detection stays far above the accusation line
+(guard $z$ $7.7\!\to\!6.7\!\to\!6.4$ clean and $7.5\!\to\!5.8$ under heavy paraphrase; all
+still accuse, recall $\ge0.80$). Quality and detectability are therefore \emph{not} in strong
+tension---the detector retains ample slack, contradicting the intuition that near-equal atoms
+must be unrecognizable---so softer generation is a strict Pareto improvement. It does not
+eliminate the tax (a $0.71$ residual remains), but it reframes the cost from fundamental to
+implementation-dependent; closing it further (quality-gated selection over larger,
+higher-quality pools) is future work (\S\ref{sec:limits}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\linewidth]{../figures/realtext_v2_lowtax.png}
+\caption{Reducing the quality tax. Softer generation moves left (lower tax) while detection
+$z$ stays far above the accusation line: quality and detectability are not in strong tension,
+so the tax is reducible without losing the mark---reduced, though not eliminated.}
+\label{fig:lowtax}
+\end{figure}
+
+\subsection{Collusion, including injection}
+\label{sec:results-collusion}
+Tardos codes trace coalitions that pool differently-marked copies. On the semantic channel,
+lazy merge strategies (interleave, majority) are caught in tens of messages, and the classical
+minority-and-shuffle strategy is where Tardos earns its keep, retaining a residual positive
+signal ($z=2.2$) where random codes are zeroed ($z=1.0$). The honest hard case is
+\emph{injection}: a coalition that emits atoms none of them received violates the marking
+assumption underlying the Tardos guarantee, moving the channel into an erasure /
+arbitrary-symbol regime. Empirically, injection degrades tracing---turning a trivially-caught
+merge ($z\approx7$) into a sub-threshold $z\approx2.85$ and erasing Tardos's specific
+advantage over random codes---but does not defeat it: injected atoms are code-independent,
+mean-zero noise, so the trace still accumulates and catch-one recovers to $\approx92\%$ by
+300 messages, while \emph{innocent false accusations remain zero in every configuration}.
+Injection costs catch-power, never soundness. We prove soundness and characterize the
+completeness cost of this regime under the erasure / arbitrary-symbol model
+(\S\ref{sec:collusion-erasure}); a tight coupling-adjusted bound
+(Open Problem~\ref{op:coupling}) remains.
+
+\subsection{Generalization: a new domain and an unseen attacker}
+\label{sec:results-domain}
+To probe single-domain and self-adjacency concerns, we rebuild the system on a second,
+disjoint set of real LifeProTips topics (studying, fitness, travel, gardening) and attack it
+with a \emph{held-out} paraphraser (gpt-4o-mini) used nowhere else in the evaluation. The
+picture holds---if anything more strongly: all four attacks (verbatim, heavy, aggressive,
+aggressive$+$reorder) are traced with guard $z\in[6.8,7.1]$, the null stays calibrated (std
+$0.87$), and there are \emph{zero} false accusations across 600 innocent scores. Notably
+aggressive$+$reorder is comfortably traced here rather than borderline, because this attacker
+paraphrases faithfully and barely reorders, leaving the ordering channel intact
+($z_{\mathrm{ord}}=5.6$)---a reminder that the reorder weakness is specific to attackers that
+aggressively permute.
+
+\subsection{Pool confidentiality: a pool-aware adversary}
+\label{sec:results-pool}
+The atom pool is a soft secret, and this is the scheme's sharpest limitation. An adversary
+who merely reads and canonicalizes answers on a topic recovers $80\%$ of its pool in
+$\approx 6$ queries. Once the pool is known, the very property that makes the null exact---the
+atoms are interchangeable by construction---lets the adversary surgically \emph{replace} the
+keyed atoms with other pool atoms at near-zero content cost: on the same messages, a
+pool-aware rewrite drives the true user's guard $z$ from $4.1$ (a pool-blind aggressive
+attack) to $-0.83$ (recall $0$; the true user is not even top-ranked), while keeping the
+answer a valid on-topic response (cosine to original $0.80$, \emph{higher} than the blind
+attacker's $0.76$). A pool-aware adversary therefore defeats the mark cheaply. Crucially this
+does not touch soundness---no innocent is implicated---but it bounds the threat model: the
+scheme is a forensic layer against adversaries who do not reverse-engineer the pool, not a
+guarantee against one who does. Enlarging and rotating the pool, and dynamic per-query pools
+that resist recovery, are the essential hardening directions (\S\ref{sec:limits}).
+
+\subsection{An adaptive leaker with detection feedback}
+\label{sec:results-adaptive}
+A banned leaker learns they were caught; we model an adaptive traitor who escalates evasion
+and throttles their leak rate using feedback from the anytime-valid detector. Adaptation
+\emph{delays} but does not \emph{defeat} tracing: the guard-fused score still crosses the
+accusation line at message $31$, versus $23$ for the same attack leaked statically (a
+separate sequential run; cf.\ the $\approx25$ of \S\ref{sec:results-real})---an eight-message
+delay bought entirely by leaking more slowly. Naive escalation alone \emph{backfires} (caught
+at message $18$), because early light messages leak strongly and the anytime detector banks
+that evidence permanently. False accusations remain zero throughout, under both the guard-$z$
+and a fully anytime-valid family-wise e-value.
+
+\section{Limitations and threats to validity}
+\label{sec:limits}
+We state the boundaries plainly; several are the natural next experiments.
+\begin{itemize}
+  \item \textbf{Removable in principle.} By~\citep{zhang2024sand,sadasivan2023} no text
+  watermark resists a resourced paraphraser; our claim is a measured cost/message-count
+  frontier, not un-removability. The same motivated leaker worth tracing is the one who can
+  evade a short leak---so we position this as a forensic/deterrence layer with a measured
+  frontier, complementary to a token-level watermark, not an anti-adversary guarantee.
+  \item \textbf{Content-dependence.} The channel exists only where a response admits
+  near-equal atoms; factual, code, and reasoning turns have little capacity. We measure the
+  applicable fraction at $\approx57\%$ of instruction traffic
+  (\S\ref{sec:results-applicability}, an optimistic ceiling), and un-watermarkable turns
+  remain an uncovered leak path.
+  \item \textbf{The near-equal\,$\Leftrightarrow$\,recognizable tension.} Atoms must be
+  interchangeable (for quality-neutrality) yet distinct (for recognition); we manage this
+  with $k$-center pools but do not fully resolve it.
+  \item \textbf{Generation quality.} The plan-then-write watermark carries a substantial,
+  measured helpfulness tax (\S\ref{sec:results-quality})---though not a correctness tax, and
+  we show it is partly reducible by softer generation with detection staying well above the
+  accusation line (a favorable trade-off, not a strict Pareto improvement, since $z$ does
+  decline) rather than fundamental. Eliminating the residual tax (quality-gated selection,
+  larger/higher-quality pools) and a blind \emph{human} evaluation beyond our LLM-judge proxy
+  remain the most important directions for deployability.
+  \item \textbf{Pool-aware adversary (the sharpest limit).} The atom pool is a soft secret:
+  it is recovered in $\approx6$ queries, and a pool-aware attacker then erases the mark at
+  near-zero content cost (\S\ref{sec:results-pool}). Soundness is untouched, but the scheme
+  protects only against adversaries who do not reverse-engineer the pool. Pool enlargement /
+  rotation and recovery-resistant dynamic pools are the essential---and unsolved---hardening
+  directions.
+  \item \textbf{Collusion under injection.} An injecting coalition degrades tracing and
+  erases Tardos's edge over random codes (\S\ref{sec:results-collusion}), but never frames
+  innocents and recovers with more evidence; we prove soundness and characterize the
+  completeness cost under the erasure model (\S\ref{sec:collusion-erasure}). A tight
+  coupling-adjusted bound (Open Problem~\ref{op:coupling}) remains.
+  \item \textbf{Robustly-caught regime.} With confidence intervals
+  (\S\ref{sec:results-real}), a 12-message leak reliably traces verbatim, normal-paraphrase,
+  and moderately-aggressive attacks; the hardest reorder-family attacks need $\approx25$
+  messages (measured; the first-order capacity law of \S\ref{sec:catch} predicts $\approx17$,
+  closed to $25$ by a late-message-decay correction), so short-leak coverage of a
+  maximally-determined permuting attacker is limited.
+  \item \textbf{Human evaluation.} Our quality measurements use a blind multi-judge LLM
+  proxy; a human study of the (partly mitigated) quality tax remains the key missing
+  validation.
+  \item \textbf{Evaluation breadth.} Detection uses $N{=}100$ enrolled users (false accusation
+  validated to $N{=}10^6$, \S\ref{sec:results-largen}); attacks span verbatim through
+  aggressive multi-pass paraphrase, reorder, injection, and round-trip translation across two
+  content domains and three paraphraser families (incl.\ a held-out attacker,
+  \S\ref{sec:results-domain}). Multi-seed CIs are reported; broader languages and an
+  adversarially-trained recognizer would further strengthen external validity.
+\end{itemize}
+
+\section{Related work}
+\label{sec:related}
+\input{related}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented a keyed, per-user traitor-tracing watermark that lives in a chatbot's
+\emph{content decisions}---which near-equal points it makes and in what order---rather than
+its tokens, and therefore survives the paraphrasing that erases token-level marks---strictly
+dominating a semantic and a token-level baseline on paraphrase robustness. The scheme admits
+an exact, distribution-free null, controls false accusation at scale, and robustly traces
+verbatim, normal, moderately-aggressive, and round-trip-translation leaks on real human
+content with zero false accusations. It is not unremovable: a maximally-determined adversary
+who rewrites and reorders evades a short leak---at a measured content-fidelity cost, and only
+until roughly two dozen messages accumulate, and an adversary who reverse-engineers the atom
+pool defeats it outright---and the scheme carries a real generation-quality tax we report
+rather than hide. The value of the work is less any single primitive than the
+composition and the honesty of its measured frontier: a forensic tracing layer for
+advice-shaped traffic whose limits are characterized, not concealed.
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

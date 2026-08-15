@@ -1,0 +1,86 @@
+\paragraph{Token-level LLM watermarks.}
+The dominant paradigm embeds a signal in the token-sampling process.
+Kirchenbauer et al.~\citep{kirchenbauer2023} pseudo-randomly partition the vocabulary into
+green and red lists conditioned on prior tokens, bias sampling toward green, and detect via
+a per-token $z$-test. Aaronson and Kirchner~\citep{aaronson2023} and
+Kuditipudi et al.~\citep{kuditipudi2024} instead use Gumbel / exponential-minimum sampling
+for \emph{distortion-free} watermarks; Zhao et al.~\citep{zhao2024unigram} fix a single
+global green list for provable robustness to editing; and
+Fernandez et al.~\citep{fernandez2023} tighten the statistical tests for low false-positive
+regimes. All place the mark in exact token identities and are therefore fragile to the
+heavy paraphrasing that leaked chatbot text undergoes. We borrow the green/red PRF-keying
+idea but lift it from tokens to \emph{content atoms}, yielding an exact, distribution-free
+combinatorial null.
+
+\paragraph{Semantic and paraphrase-robust watermarks.}
+A second line moves the signal into meaning-space. SemStamp~\citep{hou2024semstamp}
+partitions a sentence-embedding space with locality-sensitive hashing and uses rejection
+sampling so each generated sentence lands in a valid semantic region;
+k-SemStamp~\citep{hou2024ksemstamp} replaces LSH with $k$-means clusters for sharper
+margins; the semantic-invariant watermark of Liu et al.~\citep{liu2024sir} derives
+logit biases from context embeddings. These are the closest robustness-oriented works, and
+our detector likewise relies on sentence embeddings. The difference is what carries the
+bits and how many there are: SemStamp partitions the \emph{phrasing} of whatever sentences
+the model produces and detects a \emph{single-bit} present/absent signal---it cannot name a
+user. We instead treat a curated pool of near-equivalent content atoms as the alphabet and
+encode a \emph{per-user, multi-bit codeword} in which atoms are selected (immune to
+reordering) and in what order.
+
+\paragraph{Multi-bit, fingerprinting, and traitor-tracing watermarks.}
+Several schemes embed a payload. MPAC~\citep{yoo2024mpac} allocates tokens to message
+positions with colored lists; CTWL~\citep{wang2024ctwl} formalizes multi-bit text
+watermarking. Most relevant, Cohen, Hoover, and Schoenbach~\citep{cohen2025manyusers} give
+the first multi-user watermark that traces text to a user or colluding coalition, via an
+abstraction over zero-bit schemes. This is the closest traitor-tracing work, but differs on
+every axis central to our threat model: its carrier is tokens, its robustness is
+\emph{analyzed} rather than measured against a paraphrase attacker, and it does not use
+Tardos codes. We place the fingerprint in content selection and ordering, run Tardos over
+that channel, and report a \emph{measured} robustness boundary against real paraphrasers.
+
+\paragraph{Collusion-resistant fingerprinting codes.}
+Our coalition-tracing layer draws on classical theory: Boneh and Shaw~\citep{bonehshaw1998}
+formalized collusion-secure codes under the marking assumption, and
+Tardos~\citep{tardos2003} gave optimal $O(c^2\log(n/\epsilon))$-length probabilistic codes,
+later made symmetric by {\v S}kori{\'c} et al.~\citep{skoric2008}. These assume an abstract
+marking channel; our contribution is to realize that channel over an LLM's content output
+and compose Tardos scoring with position-collapse correction and channel fusion.
+
+\paragraph{Steganography via selection and ordering.}
+Hiding information in \emph{choices} has a long history: synonym-substitution and
+syntactic-transformation linguistic steganography~\citep{changclark2014,atallah2001},
+permutation steganography that encodes messages in list order~\citep{montanez2021}, and
+relational-database watermarking over tuples and their arrangement. Our ordering channel is
+a keyed, error-corrected instance of permutation stego and our selection channel a keyed
+instance of set-selection stego---but embedded through a plan-then-write LLM pipeline and
+instrumented for adversarial recovery rather than clean-channel transmission.
+
+\paragraph{Impossibility results and paraphrase attacks.}
+Zhang et al.~\citep{zhang2024sand} prove that \emph{strong} watermarking is impossible
+against an attacker with quality and perturbation oracles, and
+Sadasivan et al.~\citep{sadasivan2023} and Krishna et al.\ (DIPPER)~\citep{krishna2023dipper}
+show that paraphrasing empirically defeats token-level detectors. We do not contradict these
+results: consistent with them, a determined aggressive attacker evades a short leak. Our
+claim is narrower and measured---the content channel raises the fidelity cost of evasion and
+pushes the break-even point out to roughly two dozen messages. The multi-use false-detection
+hazard~\citep{furussell2025} motivates our deployment-scale family-wise-error study.
+
+\paragraph{Benchmarks.}
+MarkLLM~\citep{pan2024markllm}, Mark My Words~\citep{piet2025markmywords}, and
+WaterBench~\citep{tu2024waterbench} standardize watermark evaluation, and
+RAID~\citep{dugan2024raid} provides adversarial (incl.\ paraphrase) attacks, but all target
+zero-bit or short-payload token watermarks; none evaluates per-user traitor tracing over
+heavy paraphrase---the regime we test on both model-generated and real human content.
+
+\paragraph{What is new here.}
+Relative to SemStamp / k-SemStamp~\citep{hou2024semstamp,hou2024ksemstamp}, we move from
+single-bit presence in generated-sentence phrasing to a per-user, multi-bit codeword carried
+by \emph{which} curated atoms appear and their \emph{order}, so we can name a user rather
+than merely flag a machine. Relative to Cohen--Hoover--Schoenbach~\citep{cohen2025manyusers},
+we replace the token carrier with a content selection-plus-ordering channel, drive it with
+Tardos codes, and validate against real paraphrase attackers rather than an abstract
+robustness assumption. Relative to Tardos / Boneh--Shaw~\citep{tardos2003,bonehshaw1998} and
+permutation / selection steganography~\citep{montanez2021,changclark2014}, the novelty is the
+\emph{realization}---instantiating the abstract marking and permutation channels over an
+LLM's plan-then-write output, with embedding-based canonicalization, position-collapse
+scoring, and adaptive fusion for adversarial recovery. The composition, not any single
+primitive, is the contribution.

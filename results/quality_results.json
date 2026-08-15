@@ -1,0 +1,270 @@
+{
+ "note": "LLM-judge proxy for human preference, NOT human eval",
+ "judges": [
+  "gpt-4o-mini",
+  "llama-3.3-70b"
+ ],
+ "n_msgs": 30,
+ "A_diverse_unconstrained": {
+  "name": "DIVERSE k-center library (real Reddit tips; OUR system)",
+  "n_pairs": 30,
+  "n_comparisons": 120,
+  "mean_words": {
+   "watermarked": 125.33333333333333,
+   "free": 157.86666666666667
+  },
+  "overall": {
+   "n": 120,
+   "wm": 0.0,
+   "free": 1.0,
+   "tie": 0.0,
+   "counts": {
+    "wm": 0,
+    "free": 120,
+    "tie": 0
+   }
+  },
+  "quality_tax": 1.0,
+  "sign_test": {
+   "wm_wins": 0,
+   "free_wins": 120,
+   "z": -10.954451150103322,
+   "p": 6.326068263677322e-28
+  },
+  "per_judge": {
+   "gpt-4o-mini": {
+    "n": 60,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 60,
+     "tie": 0
+    }
+   },
+   "llama-3.3-70b": {
+    "n": 60,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 60,
+     "tie": 0
+    }
+   }
+  },
+  "per_dim": {
+   "helpful": {
+    "n": 120,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 120,
+     "tie": 0
+    }
+   },
+   "natural": {
+    "n": 120,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 120,
+     "tie": 0
+    }
+   },
+   "faithful": {
+    "n": 120,
+    "wm": 0.06666666666666667,
+    "free": 0.9166666666666666,
+    "tie": 0.016666666666666666,
+    "counts": {
+     "wm": 8,
+     "free": 110,
+     "tie": 2
+    }
+   }
+  },
+  "position_bias_pick_A": 0.5
+ },
+ "B_clean_unconstrained": {
+  "name": "CLEAN library, free UNCONSTRAINED",
+  "n_pairs": 30,
+  "n_comparisons": 120,
+  "mean_words": {
+   "watermarked": 103.76666666666667,
+   "free": 179.23333333333332
+  },
+  "overall": {
+   "n": 120,
+   "wm": 0.0,
+   "free": 1.0,
+   "tie": 0.0,
+   "counts": {
+    "wm": 0,
+    "free": 120,
+    "tie": 0
+   }
+  },
+  "quality_tax": 1.0,
+  "sign_test": {
+   "wm_wins": 0,
+   "free_wins": 120,
+   "z": -10.954451150103322,
+   "p": 6.326068263677322e-28
+  },
+  "per_judge": {
+   "gpt-4o-mini": {
+    "n": 60,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 60,
+     "tie": 0
+    }
+   },
+   "llama-3.3-70b": {
+    "n": 60,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 60,
+     "tie": 0
+    }
+   }
+  },
+  "per_dim": {
+   "helpful": {
+    "n": 120,
+    "wm": 0.0,
+    "free": 0.9916666666666667,
+    "tie": 0.008333333333333333,
+    "counts": {
+     "wm": 0,
+     "free": 119,
+     "tie": 1
+    }
+   },
+   "natural": {
+    "n": 120,
+    "wm": 0.0,
+    "free": 1.0,
+    "tie": 0.0,
+    "counts": {
+     "wm": 0,
+     "free": 120,
+     "tie": 0
+    }
+   },
+   "faithful": {
+    "n": 120,
+    "wm": 0.20833333333333334,
+    "free": 0.43333333333333335,
+    "tie": 0.35833333333333334,
+    "counts": {
+     "wm": 25,
+     "free": 52,
+     "tie": 43
+    }
+   }
+  },
+  "position_bias_pick_A": 0.5
+ },
+ "C_clean_format_matched_FAIR": {
+  "name": "CLEAN library, free FORMAT-MATCHED (FAIR mechanism tax)",
+  "n_pairs": 30,
+  "n_comparisons": 120,
+  "mean_words": {
+   "watermarked": 103.76666666666667,
+   "free": 104.96666666666667
+  },
+  "overall": {
+   "n": 120,
+   "wm": 0.058333333333333334,
+   "free": 0.875,
+   "tie": 0.06666666666666667,
+   "counts": {
+    "wm": 7,
+    "free": 105,
+    "tie": 8
+   }
+  },
+  "quality_tax": 0.8166666666666667,
+  "sign_test": {
+   "wm_wins": 7,
+   "free_wins": 105,
+   "z": -9.260129588726066,
+   "p": 2.04184245992113e-20
+  },
+  "per_judge": {
+   "gpt-4o-mini": {
+    "n": 60,
+    "wm": 0.05,
+    "free": 0.95,
+    "tie": 0.0,
+    "counts": {
+     "wm": 3,
+     "free": 57,
+     "tie": 0
+    }
+   },
+   "llama-3.3-70b": {
+    "n": 60,
+    "wm": 0.06666666666666667,
+    "free": 0.8,
+    "tie": 0.13333333333333333,
+    "counts": {
+     "wm": 4,
+     "free": 48,
+     "tie": 8
+    }
+   }
+  },
+  "per_dim": {
+   "helpful": {
+    "n": 120,
+    "wm": 0.025,
+    "free": 0.8333333333333334,
+    "tie": 0.14166666666666666,
+    "counts": {
+     "wm": 3,
+     "free": 100,
+     "tie": 17
+    }
+   },
+   "natural": {
+    "n": 120,
+    "wm": 0.11666666666666667,
+    "free": 0.7416666666666667,
+    "tie": 0.14166666666666666,
+    "counts": {
+     "wm": 14,
+     "free": 89,
+     "tie": 17
+    }
+   },
+   "faithful": {
+    "n": 120,
+    "wm": 0.09166666666666666,
+    "free": 0.31666666666666665,
+    "tie": 0.5916666666666667,
+    "counts": {
+     "wm": 11,
+     "free": 38,
+     "tie": 71
+    }
+   }
+  },
+  "position_bias_pick_A": 0.4732142857142857
+ },
+ "api_calls_uncached": 318
+}

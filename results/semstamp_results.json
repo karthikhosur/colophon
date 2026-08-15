@@ -1,0 +1,89 @@
+{
+ "semstamp": {
+  "rows": {
+   "verbatim": {
+    "green": 68,
+    "total": 80,
+    "frac": 0.85,
+    "z": 6.260990336999411,
+    "auc": 0.8244444444444444,
+    "retained": 1.0
+   },
+   "heavy-70b": {
+    "green": 55,
+    "total": 88,
+    "frac": 0.625,
+    "z": 2.345207879911715,
+    "auc": 0.6422222222222222,
+    "retained": 0.374574588632197
+   },
+   "aggr-70b": {
+    "green": 65,
+    "total": 114,
+    "frac": 0.5701754385964912,
+    "z": 1.4985372985307104,
+    "auc": 0.5933333333333334,
+    "retained": 0.23934509045239744
+   },
+   "aggr-70b+reorder": {
+    "green": 60,
+    "total": 91,
+    "frac": 0.6593406593406593,
+    "z": 3.040026026493563,
+    "auc": 0.7222222222222222,
+    "retained": 0.48555034632915595
+   }
+  },
+  "null_z": 0.0,
+  "null_frac": 0.5,
+  "bias": 0.019009500741958618,
+  "mean_rej": 2.2
+ },
+ "ours": {
+  "rows": {
+   "verbatim": {
+    "z": 7.05157278533533,
+    "innoc": 2.5538779642302343,
+    "recall": 0.8214285714285715,
+    "retained": 1.0
+   },
+   "heavy-70b": {
+    "z": 6.958588384861339,
+    "innoc": 3.1039633083670393,
+    "recall": 0.7380952380952381,
+    "retained": 0.9868136650780427
+   },
+   "aggr-70b": {
+    "z": 5.670967545497752,
+    "innoc": 2.80616951684873,
+    "recall": 0.6904761904761904,
+    "retained": 0.804213147638676
+   },
+   "aggr-70b+reorder": {
+    "z": 4.388301082559121,
+    "innoc": 2.7559930416172267,
+    "recall": 0.6071428571428571,
+    "retained": 0.6223152218871183
+   }
+  },
+  "threshold": 0.45
+ },
+ "questions": [
+  "How can I save money on my monthly grocery bill?",
+  "What's a simple way to start budgeting my paycheck?",
+  "How do I build an emergency fund on a tight income?",
+  "How can I cut down my recurring subscription costs?",
+  "How can I meal prep efficiently for a busy work week?",
+  "What are good ways to keep vegetables fresh for longer?",
+  "How do I make weeknight dinners faster and easier?",
+  "How can I reduce food waste in my kitchen?",
+  "How should I prepare for an upcoming job interview?",
+  "What makes a resume stand out to recruiters?",
+  "How do I ask my manager for a raise?",
+  "How can I network effectively to find a new job?",
+  "How can I improve my sleep quality at night?",
+  "What are easy ways to add more exercise to my day?",
+  "How do I build a consistent morning routine for wellbeing?"
+ ],
+ "api_calls": 0
+}

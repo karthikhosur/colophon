@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Content-Channel Watermarking: Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase"
+authors:
+  - family-names: Hosur
+    given-names: Karthik
+    email: karthik@talentmicro.com
+    affiliation: TalentMicro
+type: article
+year: 2026
+repository-code: "https://github.com/karthikhosur/content-channel-watermark"
+abstract: >-
+  A keyed, per-user traitor-tracing watermark for LLM chatbot text that embeds
+  the signature in content decisions (which near-equivalent content atoms appear
+  and in what order) rather than token logits, and therefore survives the
+  paraphrasing that erases token-level marks. The scheme admits an exact,
+  distribution-free null with controlled false accusation validated up to a
+  million users, uses Tardos codes for collusion resistance, and is evaluated on
+  model-generated and real human content with an honestly measured robustness
+  boundary.
+keywords:
+  - large language models
+  - text watermarking
+  - traitor tracing
+  - digital fingerprinting
+  - paraphrase robustness
+  - content provenance
+  - Tardos codes
+license: MIT

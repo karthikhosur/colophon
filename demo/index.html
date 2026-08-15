@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content-Channel Watermark — Live Demo</title>
+<style>
+:root{
+  --bg:#0f1216; --panel:#171b21; --raise:#1e242c; --line:#2a323c;
+  --ink:#e7ebef; --muted:#95a0ad; --faint:#5f6b78;
+  --accent:#2dd4bf; --accent-dim:#12352f;
+  --green:#34d399; --red:#f0668a; --amber:#e0b341;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:clamp(22px,3.5vw,30px);margin:.25em 0 .3em;letter-spacing:-.01em}
+.lede{color:var(--muted);max-width:74ch;margin:0}
+.links{margin-top:10px;font-size:13.5px;color:var(--faint)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h2{font-size:13px;letter-spacing:.02em;margin:0 0 12px;color:var(--ink);text-transform:uppercase;
+  font-weight:700}
+.panel h2 .sub{font-weight:400;text-transform:none;color:var(--faint);letter-spacing:0;font-size:12px}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl label{font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.ctl .val{font-family:var(--mono);color:var(--accent);font-size:12px}
+select,button{font:inherit;background:var(--raise);color:var(--ink);border:1px solid var(--line);
+  border-radius:8px;padding:7px 11px}
+select{min-width:150px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:#04211d;border-color:var(--accent)}
+button:hover{border-color:var(--accent)}
+input[type=range]{width:150px;accent-color:var(--accent)}
+/* atom grid */
+.atoms{display:grid;grid-template-columns:1fr;gap:5px;max-height:340px;overflow:auto}
+.atom{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:6px 9px;border-radius:7px;
+  background:var(--raise);border:1px solid transparent}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.g{background:var(--green)} .dot.r{background:var(--red)}
+.atom .txt{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atom.sel{border-color:var(--accent);background:var(--accent-dim)}
+.atom.sel .txt{color:var(--ink)}
+.legend{display:flex;gap:16px;font-size:11.5px;color:var(--faint);margin-bottom:10px}
+.legend .dot{display:inline-block;vertical-align:middle;margin-right:5px}
+/* messages */
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.msg{background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}
+.msg .mh{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-bottom:4px;
+  display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);
+  color:var(--muted)}
+.chip.k{border-color:var(--accent);color:var(--accent)}
+.chip.injected{border-color:var(--amber);color:var(--amber)}
+/* detection */
+.verdict{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.verdict .big{font-size:26px;font-family:var(--mono);font-weight:700}
+.pill{font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px}
+.pill.good{background:#123a2e;color:var(--green)} .pill.bad{background:#3a1622;color:var(--red)}
+.pill.warn{background:#3a3012;color:var(--amber)}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:64px 1fr 46px;align-items:center;gap:8px;font-size:12px}
+.bar-row .who{font-family:var(--mono);color:var(--muted)}
+.bar-track{position:relative;height:16px;background:var(--raise);border-radius:5px;overflow:hidden}
+.bar-fill{position:absolute;top:0;left:0;height:100%;background:var(--faint);border-radius:5px}
+.bar-row.leaker .bar-fill{background:var(--accent)}
+.bar-row.leaker .who{color:var(--accent);font-weight:700}
+.bar-row .z{font-family:var(--mono);text-align:right;color:var(--muted)}
+.accline{position:relative;height:0}
+.accline .lbl{position:absolute;top:-9px;font-size:10px;color:var(--red);font-family:var(--mono);
+  border-left:1px dashed var(--red);padding-left:4px}
+.metrics{display:flex;gap:18px;margin-top:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.metrics b{color:var(--ink);font-family:var(--mono)}
+.note{font-size:12px;color:var(--faint);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.tag{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.att-desc{font-size:12px;color:var(--muted);margin-top:8px;min-height:2.6em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Interactive Demo &middot; Illustrative Simulation</div>
+  <h1>Content-Channel Watermarking</h1>
+  <p class="lede">A chatbot hides a secret, per-user signature in <em>which</em> near-equivalent
+  points an answer makes and in <em>what order</em>. Pick a user, watch their answers get
+  generated, attack the leak, and see the detector trace it back &mdash; entirely in your browser.</p>
+  <div class="links"><span class="tag">no server &middot; no API key</span> &nbsp;&middot;&nbsp;
+    <a href="../README.md">code &amp; paper</a> &middot;
+    <a href="../paper/main.pdf">read the paper (PDF)</a></div>
+</header>
+
+<div class="panel" style="margin-bottom:16px">
+  <div class="controls">
+    <div class="ctl"><label>Leaking user</label>
+      <select id="leaker"></select></div>
+    <div class="ctl"><label>Messages leaked <span class="val" id="nmsgVal">8</span></label>
+      <input type="range" id="nmsg" min="1" max="20" value="8"></div>
+    <div class="ctl"><label>Attack on the leak</label>
+      <select id="attack">
+        <option value="none">None (verbatim copy)</option>
+        <option value="paraphrase">Paraphrase (recognition noise)</option>
+        <option value="shuffle">Reorder (shuffle atoms)</option>
+        <option value="delete">Drop atoms</option>
+        <option value="poolaware">Pool-aware swap (the known break)</option>
+      </select></div>
+    <div class="ctl"><label>Attack strength <span class="val" id="strVal">40%</span></label>
+      <input type="range" id="strength" min="0" max="90" value="40" step="10"></div>
+    <div class="ctl"><button class="primary" id="regen">&#8635; New session</button></div>
+  </div>
+  <div class="att-desc" id="attDesc"></div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>Keyed atom map <span class="sub">green/red for the selected user (secret-key dependent)</span></h2>
+    <div class="legend">
+      <span><span class="dot g"></span>green (encodes a 1 for this user)</span>
+      <span><span class="dot r"></span>red</span>
+      <span><span class="dot" style="background:var(--accent)"></span>chosen this session</span>
+    </div>
+    <div class="atoms" id="atoms"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Leaked messages <span class="sub">after the attack, as the detector sees them</span></h2>
+    <div class="msgs" id="msgs"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:16px">
+  <h2>Detection <span class="sub">position-collapse detector + guarded channel fusion, over all messages</span></h2>
+  <div class="verdict">
+    <span>Top suspect:</span>
+    <span class="big" id="topUser">&mdash;</span>
+    <span class="pill" id="verdict">&mdash;</span>
+    <span style="color:var(--muted);font-size:13px" id="truthNote"></span>
+  </div>
+  <div class="bars" id="bars"></div>
+  <div class="metrics">
+    <span>fused z (true user): <b id="mZ">&mdash;</b></span>
+    <span>selection z: <b id="mZs">&mdash;</b></span>
+    <span>ordering z: <b id="mZo">&mdash;</b></span>
+    <span>atom recall: <b id="mRec">&mdash;</b></span>
+    <span>false accusations: <b id="mFA">0</b></span>
+  </div>
+  <div class="note">
+    <b>What you're seeing.</b> This is an illustrative, cryptographically-simplified simulation of the
+    real scheme (the paper uses HMAC keying and sentence-embedding canonicalization on real LLM text).
+    <b>Selection</b> survives reordering; <b>ordering</b> dies under shuffle but selection carries on;
+    <b>paraphrase/drop</b> weaken recognition but rarely cause false accusations; and the
+    <b>pool-aware</b> attack &mdash; swapping the keyed atoms for other pool atoms &mdash; erases the mark
+    at near-zero cost, exactly the sharpest limitation reported in the paper.
+  </div>
+</div>
+</div>
+
+<script>
+// ---------- deterministic hashing (illustrative PRF; not cryptographic) ----------
+function h32(str){ // cyrb53-ish -> uint32
+  let h1=0xdeadbeef^0, h2=0x41c6ce57^0;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);
+    h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h1>>>0);
+}
+const KEY="owner-secret-key-2026";
+function prf(...parts){ return h32(KEY+"\x1f"+parts.join("\x1f")); }
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// ---------- setup ----------
+const L=48, NUSERS=10, POOL_N=14, K=7;
+const LIB=[
+ "Keep a consistent sleep schedule, even on weekends.",
+ "Make the bedroom cool, dark, and quiet.",
+ "Avoid screens for an hour before bed.",
+ "Cut off caffeine after early afternoon.",
+ "Get daylight early in the morning.",
+ "Avoid large meals close to bedtime.",
+ "Use blackout curtains to block outside light.",
+ "Reserve the bed for sleep, not scrolling.",
+ "Try a relaxing wind-down routine.",
+ "Keep naps short and early in the day.",
+ "Limit alcohol, which fragments deep sleep.",
+ "Exercise regularly, but not right before bed.",
+ "Keep the room around 18°C.",
+ "Write down worries earlier so they don't keep you up.",
+ "Get out of bed if you can't sleep after 20 minutes.",
+ "Avoid checking the clock at night.",
+ "Dim the household lights in the evening.",
+ "Use a white-noise machine to mask sounds.",
+ "Anchor your rhythm with a fixed wake-up time.",
+ "Reduce fluids in the last hour before sleep."
+].map((t,i)=>({id:"a"+i, text:t}));
+
+function codeword(u){const c=new Uint8Array(L);for(let i=0;i<L;i++)c[i]=prf("code",u,i)&1;return c;}
+const CODES=Array.from({length:NUSERS},(_,u)=>codeword(u));
+function green(aid,u){const bit=prf("sel_bit",aid)%L, pol=prf("sel_pol",aid)&1; return (CODES[u][bit]^pol);}
+function selBit(aid){return {bit:prf("sel_bit",aid)%L, pol:prf("sel_pol",aid)&1};}
+function canon(aid){return prf("canon",aid);}
+function pairParams(x,y){return {bit:prf("bitidx",x,y)%L, pol:prf("pol",x,y)&1};}
+
+// ---------- encode ----------
+function encodeMessage(u,seed){
+  const rnd=mulberry32(seed);
+  const pool=[...LIB].sort(()=>rnd()-0.5).slice(0,POOL_N);
+  const chosen=[...pool].sort((a,b)=>{
+    const ga=green(a.id,u), gb=green(b.id,u);
+    if(ga!==gb) return gb-ga;                 // green first
+    return prf("tie",a.id)-prf("tie",b.id);
+  }).slice(0,K);
+  // ordering: brute force over permutations maximizing satisfied pairwise constraints
+  const cons=[];
+  for(let i=0;i<chosen.length;i++)for(let j=i+1;j<chosen.length;j++){
+    let x=chosen[i],y=chosen[j];
+    if(canon(x.id)>=canon(y.id)){const t=x;x=y;y=t;}
+    const pp=pairParams(x.id,y.id); const desired=CODES[u][pp.bit]^pp.pol; // 1 => x before y
+    cons.push([x.id,y.id,desired]);
+  }
+  let best=chosen, bestS=-1;
+  permute(chosen, perm=>{
+    const pos={}; perm.forEach((a,idx)=>pos[a.id]=idx);
+    let s=0; for(const[x,y,d] of cons) s+=(((pos[x]<pos[y])?1:0)===d)?1:0;
+    if(s>bestS){bestS=s;best=perm.slice();}
+  });
+  return best.map(a=>a.id);
+}
+function permute(arr,cb){ // limited: k<=7 -> 5040, fine
+  const a=arr.slice(),n=a.length,c=new Array(n).fill(0);cb(a);let i=1;
+  while(i<n){ if(c[i]<i){const k=i%2?c[i]:0;[a[i],a[k]]=[a[k],a[i]];cb(a);c[i]++;i=1;} else {c[i]=0;i++;} }
+}
+
+// ---------- attacks ----------
+function attackMessage(ids,type,str,seed){
+  const rnd=mulberry32(seed); const p=str/100;
+  if(type==="shuffle") return ids.slice().sort(()=>rnd()-0.5).map(x=>({id:x}));
+  if(type==="delete")  return ids.filter(()=>rnd()>p).map(x=>({id:x}));
+  if(type==="paraphrase") return ids.map(x=> rnd()<p
+        ? {id:"a"+Math.floor(rnd()*LIB.length), noise:true} : {id:x});
+  if(type==="poolaware"){ // swap keyed atoms for OTHER library atoms (pool-aware break)
+    return ids.map(x=>{ if(rnd()<Math.max(p,0.7)){ let r; do{r="a"+Math.floor(rnd()*LIB.length);}while(r===x);
+        return {id:r,injected:true}; } return {id:x}; });
+  }
+  return ids.map(x=>({id:x}));
+}
+
+// ---------- detect (position-collapse z per channel + guarded fusion) ----------
+function zChannel(votes){ // votes: array of {bit,vote}; returns per-user z + nJ
+  const net=new Float64Array(L);
+  for(const v of votes) net[v.bit]+= (2*v.vote-1);
+  const J=[]; for(let j=0;j<L;j++) if(net[j]!==0) J.push(j);
+  const n=J.length; if(!n) return {z:new Float64Array(NUSERS), n:0};
+  const Y=J.map(j=>net[j]>0?1:0);
+  const z=new Float64Array(NUSERS);
+  for(let u=0;u<NUSERS;u++){ let agree=0; for(let t=0;t<n;t++) if(CODES[u][J[t]]===Y[t]) agree++;
+    z[u]=(agree-n/2)/Math.sqrt(n/4); }
+  return {z,n};
+}
+function detect(session){
+  const sel=[], ord=[];
+  for(const msg of session){
+    const ids=msg.map(m=>m.id); const seen=new Set();
+    for(const id of ids){ if(seen.has(id))continue; seen.add(id);
+      const s=selBit(id); sel.push({bit:s.bit,vote:1^s.pol}); }
+    const pos={}; ids.forEach((id,i)=>{ if(!(id in pos)) pos[id]=i; });
+    const uni=[...seen];
+    for(let i=0;i<uni.length;i++)for(let j=i+1;j<uni.length;j++){
+      let x=uni[i],y=uni[j]; if(canon(x)>=canon(y)){const t=x;x=y;y=t;}
+      const pp=pairParams(x,y); const obs=pos[x]<pos[y]?1:0; ord.push({bit:pp.bit,vote:obs^pp.pol}); }
+  }
+  const S=zChannel(sel), O=zChannel(ord);
+  const fused=new Float64Array(NUSERS);
+  for(let u=0;u<NUSERS;u++){ const zs=S.z[u],zo=O.z[u];
+    let f; if(S.n&&O.n){const ivw=(Math.sqrt(O.n)*zo+Math.sqrt(S.n)*zs)/Math.sqrt(O.n+S.n);
+      f=Math.max(ivw,zo,zs);} else f=(O.n?zo:zs); fused[u]=f; }
+  return {fused, zs:S.z, zo:O.z};
+}
+
+// ---------- state + render ----------
+let SEED=Math.floor(Math.random()*1e9);
+const $=id=>document.getElementById(id);
+const ATT_DESC={
+  none:"The user copied the answer verbatim. Both channels are fully intact — an easy, decisive trace.",
+  paraphrase:"Each point is reworded; some fail to canonicalize (recognition noise). Detection weakens but rarely mis-fires.",
+  shuffle:"The points are reordered. The ordering channel is destroyed — but the selection channel is immune to this.",
+  delete:"Some points are dropped, thinning the evidence. More messages restore the trace (z grows with √n).",
+  poolaware:"The attacker has reverse-engineered the atom pool and swaps the keyed points for other pool atoms. The mark is erased at near-zero content cost — the scheme's sharpest limitation."
+};
+const Z_TH=4.45;
+
+function render(){
+  const u=+$("leaker").value, nmsg=+$("nmsg").value, type=$("attack").value, str=+$("strength").value;
+  $("nmsgVal").textContent=nmsg; $("strVal").textContent=str+"%";
+  $("attDesc").textContent=ATT_DESC[type];
+
+  // build session (clean) + attacked
+  const clean=[], attacked=[];
+  for(let m=0;m<nmsg;m++){ const ids=encodeMessage(u, SEED+m*7919);
+    clean.push(ids); attacked.push(attackMessage(ids,type,str,SEED+m*104729)); }
+
+  // atom map for user u
+  const chosenSet=new Set(clean.flat());
+  $("atoms").innerHTML=LIB.map(a=>{
+    const g=green(a.id,u); const sel=chosenSet.has(a.id);
+    return `<div class="atom ${sel?'sel':''}"><span class="dot ${g?'g':'r'}"></span>
+      <span class="txt">${a.text}</span></div>`;
+  }).join("");
+
+  // messages
+  const txt=id=>{const a=LIB.find(x=>x.id===id);return a?a.text:id;};
+  $("msgs").innerHTML=attacked.map((msg,i)=>{
+    const chips=msg.map(m=>{const cls=m.injected?'injected':(m.noise?'':(clean[i].includes(m.id)?'k':''));
+      return `<span class="chip ${cls}" title="${txt(m.id)}">${txt(m.id).slice(0,26)}${txt(m.id).length>26?'…':''}</span>`;}).join("");
+    return `<div class="msg"><div class="mh"><span>message ${i+1}</span><span>${msg.length} atoms</span></div>
+      <div class="chips">${chips}</div></div>`;
+  }).join("");
+
+  // detection
+  const {fused,zs,zo}=detect(attacked);
+  const order=[...Array(NUSERS).keys()].sort((a,b)=>fused[b]-fused[a]);
+  const top=order[0];
+  const zmax=Math.max(6, ...fused, Z_TH+0.5);
+  $("bars").innerHTML=order.map(uu=>{
+    const z=fused[uu], w=Math.max(0,Math.min(100,(z/zmax)*100));
+    const accX=(Z_TH/zmax)*100;
+    return `<div class="bar-row ${uu===u?'leaker':''}">
+      <span class="who">user ${uu}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%"></div>
+        <div style="position:absolute;top:-2px;bottom:-2px;left:${accX}%;width:1px;border-left:1px dashed var(--red)"></div></div>
+      <span class="z">${z.toFixed(1)}</span></div>`;
+  }).join("");
+
+  const accused = fused[top]>Z_TH;
+  $("topUser").textContent = "user "+top;
+  const v=$("verdict");
+  if(accused && top===u){ v.className="pill good"; v.textContent="ACCUSED ✓ correct"; }
+  else if(accused && top!==u){ v.className="pill bad"; v.textContent="✗ wrong user"; }
+  else { v.className="pill warn"; v.textContent="no accusation (z < "+Z_TH+")"; }
+  $("truthNote").textContent = "(the true leaker is user "+u+")";
+
+  // recall of the true chosen atoms in the attacked leak
+  let rec=0,den=0; for(let i=0;i<clean.length;i++){const got=new Set(attacked[i].map(m=>m.id));
+    for(const id of clean[i]) { den++; if(got.has(id)) rec++; } }
+  const innocentMax=Math.max(...order.filter(x=>x!==u).map(x=>fused[x]));
+  $("mZ").textContent=fused[u].toFixed(1);
+  $("mZs").textContent=zs[u].toFixed(1);
+  $("mZo").textContent=zo[u].toFixed(1);
+  $("mRec").textContent=(den?rec/den:0).toFixed(2);
+  $("mFA").textContent = (innocentMax>Z_TH?"⚠ "+order.filter(x=>x!==u&&fused[x]>Z_TH).length:"0");
+}
+
+// wire up
+(function init(){
+  $("leaker").innerHTML=Array.from({length:NUSERS},(_,i)=>`<option value="${i}">user ${i}</option>`).join("");
+  $("leaker").value=7;
+  ["leaker","nmsg","attack","strength"].forEach(id=>$(id).addEventListener("input",render));
+  $("regen").addEventListener("click",()=>{SEED=Math.floor(Math.random()*1e9);render();});
+  render();
+})();
+</script>
+</body>
+</html>

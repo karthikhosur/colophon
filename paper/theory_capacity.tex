@@ -1,0 +1,148 @@
+% ============================================================
+% (F) Single-traitor detection capacity: messages-to-catch
+% Drop-in subsection for theory.tex; reuses \Prf,\Bin,\ind,\Phi and the
+% proposition/corollary/remark environments already defined there.
+% ============================================================
+\subsection{(G) Single-traitor capacity: messages-to-catch}
+\label{sec:catch}
+
+We now convert the per-message channel signal into the number of leaked messages
+$M^\star$ needed to accuse a \emph{single} traitor at level $\alpha$. The unit of
+evidence is one message; the detector pools all decoded votes across the growing
+session (position-collapse, Thm.~\ref{thm:collapse}) and recomputes the guard-fused
+$z$ (Eq.~\eqref{eq:fuse}). We work with the inverse-variance guard $\mathrm{ivw}$,
+which is the standardized pooled binomial (Prop.~\ref{prop:ivw}) and is the guard that
+carries the mark when ordering collapses under reorder; the outer $\max$ only adds the
+fixed null offset absorbed into the operating line $z_\alpha$.
+
+\begin{proposition}[Per-message guard-fused drift and messages-to-catch]
+\label{prop:catch}
+\textbf{[SEMI-FORMAL]}\;
+Fix a selection pool of $n=\rho k$ atoms with $k$ included per message
+(Prop.~\ref{prop:surplus}, green-rate $p_1=p_1(n,k)$) and an ordering channel of
+$\binom{k}{2}$ pairwise positions with green-rate ceiling $q_1$. Model
+canonicalization as a per-position erasure/substitution readout of recall $r$:
+a recovered position keeps its planted bias, an unrecovered one contributes a null
+coin flip. Then a selection position carries recall-attenuated bias
+$b_{\mathrm{sel}}=r\,(2p_1-1)$ and an ordering position (both endpoints must be
+recovered, so pair-recall $r_o\!\approx\!r^2$) carries $b_{\mathrm{ord}}=r_o\,(2q_1-1)$.
+The per-message drift of the pooled guard is
+\begin{equation}
+\delta(k,p_1,r)\;=\;
+\frac{k\,b_{\mathrm{sel}}+\binom{k}{2}b_{\mathrm{ord}}}{\sqrt{\bigl(k+\binom{k}{2}\bigr)/4}}
+\;=\;
+\frac{2\Bigl[\,k\,r(2p_1-1)+\binom{k}{2}\,r^{2}(2q_1-1)\,\Bigr]}
+     {\sqrt{\,k+\binom{k}{2}\,}}\,,
+\label{eq:catch-drift}
+\end{equation}
+which under a reorder attack ($r_o\!\to\!0$) reduces to the selection-only drift
+$\delta\approx 2k\,r(2p_1-1)/\sqrt{k+\binom{k}{2}}$. If per-message evidence were
+i.i.d.\ across messages, the accumulated standardized score after $M$ messages is
+$Z(M)=\delta(k,p_1,r)\,\sqrt{M}$, so single-user detection at level $\alpha$
+(accumulated score $\ge z_\alpha$) requires
+\begin{equation}
+\boxed{\;M^\star
+=\Bigl\lceil\bigl(z_\alpha/\delta(k,p_1,r)\bigr)^{2}\Bigr\rceil\;},
+\qquad
+z_\alpha=\Phi^{-1}\!\Bigl(1-\tfrac{\alpha}{K N}\Bigr),
+\label{eq:catch-M}
+\end{equation}
+with $K{=}3$ guards (Prop.~\ref{prop:bonf}) and $N$ candidate users. As a function of
+$(k,\rho,r,N,\alpha)$, substitute $p_1=p_1(\rho k,k)$ from \eqref{eq:p1}; then
+\eqref{eq:catch-M} is fully explicit. $M^\star$ falls with surplus $\rho$ (through
+$p_1\!\to\!1$ for $\rho>2$), with pool size $k$, and with recall $r$; it grows like
+$(\log(KN))/\ (2p_1-1)^2 r^2 k$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Under $H_0$ every collapsed vote is $\mathrm{Bernoulli}(\tfrac12)$
+(Lem.~\ref{lem:whitening}), so a message's pooled vote set of
+$k+\binom{k}{2}$ positions has null mean $\tfrac12$ per position and null variance
+$\tfrac14$; the pooled score standardized over one message is $N(0,1)$. Under $H_1$
+each recovered position is biased by $2p_1-1$ (selection) or $2q_1-1$ (ordering),
+scaled by recall as in Prop.~\ref{prop:tardos-noise} (a $(1-2r_{\mathrm{sub}})$-type
+attenuation; here written directly as the recall factor $r$, with unrecovered
+positions defaulting to the null coin), giving mean shift
+$k\,b_{\mathrm{sel}}+\binom{k}{2}b_{\mathrm{ord}}$ over null std
+$\sqrt{(k+\binom{k}{2})/4}$, i.e.\ \eqref{eq:catch-drift}. The pooled guard
+$\mathrm{ivw}$ is the standardized pooled binomial (Prop.~\ref{prop:ivw}), so pooling
+$M$ independent messages sums $M$ mean shifts over an $M$-fold null variance:
+$Z(M)=\delta\sqrt{M}$. Setting $Z(M)\ge z_\alpha$ and solving gives
+\eqref{eq:catch-M}; $z_\alpha$ is the $K{=}3$-guard Bonferroni line over $N$ users
+(Prop.~\ref{prop:bonf}). Constants ($q_1$, the exact $r_o(r)$ law) are measured, not
+derived, hence \textbf{SEMI-FORMAL}.
+\end{proof}
+
+\begin{remark}[Numerics at the deployed operating point]
+\label{rem:catch-num}
+\textbf{[EMPIRICAL]}\;
+With $k{=}7,\ \rho{=}2$ (so $n{=}14$), $p_1=p_1(14,7)=0.895$ hence $2p_1-1=0.790$,
+$\binom{k}{2}=21$, and $\sqrt{k+\binom{k}{2}}=\sqrt{28}=5.29$. Under reorder the
+ordering term vanishes and \eqref{eq:catch-drift} gives
+$\delta\approx 2.09\,r$. At the reorder recall $r\!\approx\!0.50$ this is
+$\delta\approx1.05$, matching the measured per-message drift
+$z_{12}/\sqrt{12}=3.78/\sqrt{12}=1.09$ (implied $r\!\approx\!0.52$). With the operating
+line $z_\alpha\!=\!4.45$ ($\alpha=10^{-3}$, $K{=}3$, $N{=}100$; the exact Bonferroni
+value is $4.50$), \eqref{eq:catch-M} predicts $M^\star=(4.45/1.05)^2\approx18$ --- the
+naive independent-message closure.
+\end{remark}
+
+\begin{proposition}[Corrected closure under correlated / recall-decayed evidence]
+\label{prop:catch-corr}
+\textbf{[EMPIRICAL calibration of a SEMI-FORMAL model]}\;
+Later messages are neither independent nor equally informative: recurring topic pools
+mean position-collapse discards many late positions as non-fresh, and sustained
+reorder degrades late-position recall below the early-block value. Writing the fresh
+information of message $m$ as a fraction $\kappa\le1$ of the early-block per-message
+average $\bar I=z_{M_0}^2/M_0$, the accumulated information is
+$I(M)=z_{M_0}^2+(M-M_0)\,\kappa\bar I$ and detection needs $I(M^\star)\ge z_\alpha^2$:
+\begin{equation}
+M^\star \;=\; M_0 \;+\;
+\frac{z_\alpha^{2}-z_{M_0}^{2}}{\kappa\,z_{M_0}^{2}/M_0}
+\;=\; M_0\Bigl(1+\frac{z_\alpha^{2}-z_{M_0}^{2}}{\kappa\,z_{M_0}^{2}}\Bigr).
+\label{eq:catch-corr}
+\end{equation}
+Equivalently the closure follows a sub-diffusive law $Z(M)\propto M^{\gamma}$ with
+$\gamma<\tfrac12$, or an equicorrelated law $Z(M)=\delta\sqrt{M/(1+(M-1)\varrho_c)}$
+with per-message vote correlation $\varrho_c>0$; both saturate the $\sqrt{M}$ growth.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Accumulated evidence is additive in information $I=Z^2$ when increments are
+zero-mean-null and uncorrelated; correlation and recall decay both scale the late
+increments by $\kappa<1$, giving the linear-in-$M$ information law above and hence
+\eqref{eq:catch-corr}. The $M^{\gamma}$ and $\varrho_c$ forms are the geometric-decay
+and equicorrelation reparametrizations of the same reduced effective sample size;
+$\kappa$ (equiv.\ $\gamma$, $\varrho_c$) is measured from the sequential trajectory,
+not derived --- the exact late-recall and cross-message coupling laws are the content
+of Open Problem~\ref{op:coupling}.
+\end{proof}
+
+\begin{remark}[Reconciliation with the sequential measurement]
+\label{rem:catch-reconcile}
+\textbf{[EMPIRICAL]}\;
+For \texttt{aggr-70b+reorder} the bootstrap-mean 12-message score is $z_{12}=3.78$, so
+the naive $\sqrt{n}$ extrapolation \eqref{eq:catch-M} predicts
+$M^\star=12(4.45/3.78)^2\approx16.6$ (the $\sim$17 in the text). The sequential
+detector instead crosses at $M^\star\approx25$ --- a $1.5\times$ gap, i.e.\ the real
+closure is \emph{slower} than $\sqrt{n}$. Two honest causes, in order of magnitude:
+(i) \textbf{late-message information decay / non-independence.} Fitting
+\eqref{eq:catch-corr} with $M_0{=}12,\ z_{12}{=}3.78,\ z_\alpha{=}4.45,\ M^\star{=}25$
+gives $\kappa=0.356$: messages past the first block carry only $\sim36\%$ of the
+early-block per-message information. This is exactly the expected size of the discount
+--- information scales as $r^2$, so $\kappa$ corresponds to an effective late recall
+$r_{\mathrm{eff}}=0.50\sqrt{0.356}\approx0.30$ (down from the reorder-recall $0.50$),
+the balance being the fresh-position fraction lost to position-collapse over recurring
+topics. The same fit reads as a growth exponent $\gamma=\log(4.45/3.78)/\log(25/12)
+=0.22$ (vs.\ the ideal $0.5$) or a per-message vote correlation
+$\varrho_c\approx0.06$. (ii) \textbf{estimation base.} The extrapolation anchor is
+itself uncertain: the bootstrap mean $3.78$ is below the single-session point estimate
+$4.39$ (which alone would give $M^\star\approx12$, already at the line), while the
+particular sequential session runs colder ($z_{12}\approx3.40\Rightarrow$ naive
+$M^\star\approx20.6$); the anchor spread brackets the measurement and the residual
+$20.6\!\to\!25$ is the non-independence discount of (i). Corrected closure:
+$M^\star=12\bigl(1+(4.45^2-3.78^2)/(0.356\cdot3.78^2)\bigr)=25.0$, matching the
+measured crossing. Honest label: $M^\star\approx25$ is the operating point;
+\eqref{eq:catch-drift}--\eqref{eq:catch-M} are the first-order design law and
+$\kappa$ is fit to it, not proven (cf.\ Open Problem~\ref{op:coupling}).
+\end{remark}

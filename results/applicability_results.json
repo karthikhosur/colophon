@@ -1,0 +1,1992 @@
+{
+ "dataset": "databricks/databricks-dolly-15k",
+ "model": "openai/gpt-oss-20b:nitro",
+ "per_cat_sample": 25,
+ "n_sampled": 200,
+ "n_parsed": 200,
+ "n_unparsed": 0,
+ "balanced_applicable_fraction": 0.56,
+ "balanced_ci95": [
+  0.49071548349562516,
+  0.6270229957941764
+ ],
+ "traffic_weighted_applicable_fraction": 0.5656625141562854,
+ "median_est_atoms_applicable": 7.0,
+ "natural_proportions": {
+  "brainstorming": 0.11764705882352941,
+  "classification": 0.1422956498567717,
+  "closed_qa": 0.11811338351875292,
+  "creative_writing": 0.0472320298447805,
+  "general_qa": 0.14595962960495637,
+  "information_extraction": 0.10032642728665646,
+  "open_qa": 0.24928385850376392,
+  "summarization": 0.07914196256078876
+ },
+ "per_category": {
+  "brainstorming": {
+   "n": 25,
+   "n_applicable": 20,
+   "frac": 0.8,
+   "nat_prop": 0.11764705882352941
+  },
+  "classification": {
+   "n": 25,
+   "n_applicable": 11,
+   "frac": 0.44,
+   "nat_prop": 0.1422956498567717
+  },
+  "closed_qa": {
+   "n": 25,
+   "n_applicable": 7,
+   "frac": 0.28,
+   "nat_prop": 0.11811338351875292
+  },
+  "creative_writing": {
+   "n": 25,
+   "n_applicable": 21,
+   "frac": 0.84,
+   "nat_prop": 0.0472320298447805
+  },
+  "general_qa": {
+   "n": 25,
+   "n_applicable": 21,
+   "frac": 0.84,
+   "nat_prop": 0.14595962960495637
+  },
+  "information_extraction": {
+   "n": 25,
+   "n_applicable": 4,
+   "frac": 0.16,
+   "nat_prop": 0.10032642728665646
+  },
+  "open_qa": {
+   "n": 25,
+   "n_applicable": 16,
+   "frac": 0.64,
+   "nat_prop": 0.24928385850376392
+  },
+  "summarization": {
+   "n": 25,
+   "n_applicable": 12,
+   "frac": 0.48,
+   "nat_prop": 0.07914196256078876
+  }
+ },
+ "est_atoms_hist_applicable": [
+  7,
+  6,
+  6,
+  8,
+  7,
+  7,
+  8,
+  6,
+  8,
+  6,
+  6,
+  7,
+  8,
+  7,
+  6,
+  8,
+  8,
+  10,
+  6,
+  8,
+  6,
+  6,
+  7,
+  6,
+  10,
+  7,
+  8,
+  10,
+  9,
+  8,
+  8,
+  7,
+  7,
+  6,
+  7,
+  7,
+  8,
+  6,
+  8,
+  7,
+  8,
+  8,
+  10,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  8,
+  8,
+  7,
+  7,
+  7,
+  7,
+  7,
+  8,
+  7,
+  7,
+  7,
+  7,
+  7,
+  8,
+  6,
+  7,
+  8,
+  8,
+  7,
+  7,
+  6,
+  8,
+  7,
+  8,
+  7,
+  6,
+  6,
+  6,
+  6,
+  7,
+  7,
+  7,
+  6,
+  8,
+  6,
+  8,
+  6,
+  8,
+  6,
+  7,
+  6,
+  7,
+  6,
+  6,
+  6,
+  8,
+  6,
+  7,
+  7,
+  6,
+  7,
+  7,
+  7,
+  6,
+  6,
+  6,
+  6
+ ],
+ "records": [
+  {
+   "idx": 6914,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "How to start a side hustle",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "how-to guide"
+  },
+  {
+   "idx": 12173,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Jill, a 60-year-old personal training client, wants to improve her hip flexibility. She\nrepeatedly bounces up and down, trying to touch her toes from a standing position. Will hip\nflexibility be the expected outcome of this exercise? Is her technique appropriate? What\nmodifications would you make, i",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "exercise technique advice"
+  },
+  {
+   "idx": 6952,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Think up 4 different cities in California",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual request"
+  },
+  {
+   "idx": 14110,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Give me a list of funny American sitcoms that had their first season in the 2000s",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "list request"
+  },
+  {
+   "idx": 362,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What movies won best picture Oscars the last 5 years",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual list"
+  },
+  {
+   "idx": 6825,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "List some of the best surf breaks in California",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "information request"
+  },
+  {
+   "idx": 12658,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are some ways to cool off on a hot day?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "lifestyle advice"
+  },
+  {
+   "idx": 258,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "How can I improve my finances?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "financial advice"
+  },
+  {
+   "idx": 5888,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are some Machine Learning Algorithms",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "algorithm list"
+  },
+  {
+   "idx": 13101,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Why a manager is needed for a team?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "team management rationale"
+  },
+  {
+   "idx": 10468,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "List the major internet search engines",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "list request"
+  },
+  {
+   "idx": 6487,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Name some fruits that have green skin.",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "fruit list request"
+  },
+  {
+   "idx": 11083,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are the best river cruises for Europe?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "travel recommendation"
+  },
+  {
+   "idx": 5154,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Pick a few months with 31 days.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "list request"
+  },
+  {
+   "idx": 8191,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are 3 to 5 creative ways to prevent deer from walking through your yard?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "list request"
+  },
+  {
+   "idx": 7950,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are the best ways to decrease sound resonance in a room?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "home acoustics advice"
+  },
+  {
+   "idx": 14372,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "why would someone run the Texas Independence Relay?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "motivational question"
+  },
+  {
+   "idx": 3192,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Make me a list of the first four Americans who landed on the moon.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual list"
+  },
+  {
+   "idx": 8798,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What is the best color ?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "subjective preference"
+  },
+  {
+   "idx": 4866,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Tell me what I should do in London, England.",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "travel recommendation"
+  },
+  {
+   "idx": 13263,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Give me a list of the best right point breaks in Southern California",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "travel recommendation"
+  },
+  {
+   "idx": 2109,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Give me a list of the most famous tech companies in the world",
+   "applicable": true,
+   "est_atoms": 10,
+   "kind": "list request"
+  },
+  {
+   "idx": 5665,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "Why the certain animals called the big five ?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "explanatory question"
+  },
+  {
+   "idx": 1744,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are the top three most popular collectible cardgames?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual list"
+  },
+  {
+   "idx": 6448,
+   "category": "brainstorming",
+   "shape": "listy / advice",
+   "query": "What are the ways you can use Zoom?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "how-to guide"
+  },
+  {
+   "idx": 12258,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify these as things you need to peel in order to eat or things that you don't need to peel: orange, apple, oats, banana, potato",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 13555,
+   "category": "classification",
+   "shape": "classification",
+   "query": "What is Grace Hopper known for?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "factual biographical"
+  },
+  {
+   "idx": 13994,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Tell me whether these are names of paintings or song titles: The Starry Night, Mona Lisa, Irises, Billie Jean, Hey Jude, Come As You Are.",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "classification"
+  },
+  {
+   "idx": 9722,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Is a tomato a fruit or a vegetable?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "factual classification"
+  },
+  {
+   "idx": 9140,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Which one of these do not belong to the group:  Tomato, Carrot, Ginger, Potato, Turmeric",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "odd-one-out"
+  },
+  {
+   "idx": 8626,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Identify which instrument is string or percussion: Jhallari, Chitarra battente",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "instrument classification"
+  },
+  {
+   "idx": 14259,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Which is a species of fish? Goat or Goatfish",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "species identification"
+  },
+  {
+   "idx": 3040,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify the following ten cloud types by altitude :\nCirrus, Cumulus, Stratus, Stratocumulus, Cumulonimbus, NimboStratus, Cirrocumulus, Cirrostratus, Altostratus, Altocumulus,",
+   "applicable": true,
+   "est_atoms": 10,
+   "kind": "classification list"
+  },
+  {
+   "idx": 14419,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify each of these as ground transportation or aviation transportation: airplane, truck, bicycle, unicycle, jet, wagon, helicopter.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "classification task"
+  },
+  {
+   "idx": 4003,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Tell me whether these are cars or CA Amtrak lines: Tesla Model 3, Capitol Corridor, Chevy Nova, Honda Accord, California Zephyr, Subaru Impreza, Coast Starlight, Pacific Surfliner, San Joaquins",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification query"
+  },
+  {
+   "idx": 12988,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Categorize these modes of transportation into \"would use to go across continents\" \"would use for daily commuting\" \"would use for fun\": car, bicycle, boat, airplane, dune buggy, skateboard, rv, truck, sled, train",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 13646,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Identify which animal species is alive or extinct: Hallucigenia, Fin Whale",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 9223,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Identify which instrument is string or percussion: Atumpan, Axatse, Baryton",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 12082,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify each of the following financial assets as either liquid or illiquid; checking accounts, savings accounts, certificate of deposits (CDs), Stocks, Bonds, mutual funds, Real estate investment trusts (REITs), Exchange Traded Funds (ETFs), 401K, Investment Art, Physical Property.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification request"
+  },
+  {
+   "idx": 11465,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify these foods as either \"italian\", \"french\", \"mexican\" or \"other\". Crepes Suzette, Parmigiana di melanzane, La paella de marisco, Tahchin, Tacos al pastor, Soupe \u00e0 l'oignon, Enchiladas, Pappardelle al rag\u00f9.",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "classification task"
+  },
+  {
+   "idx": 9471,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Tell me which of the eight planets in our solar system have moons and which do not. Classify the planets into 'No Moon', 'One Moon', and 'Multiple Moons'. The planets are: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 12479,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Tell me whether these auto manufacturers are located in Germany or Japan: Volkswagen, Toyota, BMW, Honda, Adam Opel, Mazda, Daimler, Subaru, Continental, Hino",
+   "applicable": true,
+   "est_atoms": 10,
+   "kind": ""
+  },
+  {
+   "idx": 8636,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify the below states based on east or west coast.\nRhode Island, South Carolina, Vermont, Alaska, Hawaii",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification request"
+  },
+  {
+   "idx": 13155,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Tell me whether these are cars or planes: Camaro, Piper Cub, Volvo S60, Shelby GT500, Boeing 737, Cessna, B707, Porsche, Beechcraft",
+   "applicable": true,
+   "est_atoms": 9,
+   "kind": "classification list"
+  },
+  {
+   "idx": 11071,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Which of these foods are from North and South of India: Chicken Tikka, Chole Samosa, Chole Batura, Idli Sambar, Dosa, Upama, Tamarind Rice",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 12452,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Which of these are Hindu Gods and Goddesses: Ganesh, Krishna, Prachin, Kalash, Ram, Durga",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "identification query"
+  },
+  {
+   "idx": 9280,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Identify which instrument is string or woodwind: Giga, Panflute, Chuniri, Dizi",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification"
+  },
+  {
+   "idx": 3376,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Of the following, identify which are TV shows that originally aired in black-and-white, brands of toothpaste, and places where you can participate in water sports: the beach, The Honeymooners, I Love Lucy, Colgate, Florida, a river, The Munsters, Crest, Aquafresh, a lake, a pool, Rembrandt, The Adda",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "classification query"
+  },
+  {
+   "idx": 10381,
+   "category": "classification",
+   "shape": "classification",
+   "query": "What is the best password?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "password advice"
+  },
+  {
+   "idx": 10975,
+   "category": "classification",
+   "shape": "classification",
+   "query": "Classify the following animals as bipeds or quadripeds: dog, human, cow, chicken, ostrich, zebra, tyrannosaurus rex, tiger",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "classification list"
+  },
+  {
+   "idx": 7602,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given the following paragraph on gene regulation, what are operons and where do they occur?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "definition query"
+  },
+  {
+   "idx": 3707,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Who was Elizabeth II?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "biographical query"
+  },
+  {
+   "idx": 7909,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Which is the most populous city in the United States",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 5248,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "What city in Ireland is the band U2 from?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual location"
+  },
+  {
+   "idx": 10259,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Who founded Ford",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 1999,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "What is Pinot Grigio?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "wine description"
+  },
+  {
+   "idx": 9854,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given this paragraph about the NFL, in what year was the Super Bowl first held?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "fact extraction"
+  },
+  {
+   "idx": 5036,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "What sound was 'This Mortal Coil' known for?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 7910,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Who are the rivals of the Air Force Falcons Football team?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 14627,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "When did the new building open?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual date query"
+  },
+  {
+   "idx": 13080,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given this paragraph about Charles Inglis, give answers to the following: his father's name, his colleague's name, and his grandfather's occupation.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "fact extraction"
+  },
+  {
+   "idx": 4981,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "When did Arsenal first reach the first division? How many league titles did they win between 1989 and 2005 and how many FA cups? How many trophies in total for that period?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 12831,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Where is Lake Como located?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "location query"
+  },
+  {
+   "idx": 911,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "How popular is K-pop around the world?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "popularity assessment"
+  },
+  {
+   "idx": 7020,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "What is Matong",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "definition query"
+  },
+  {
+   "idx": 14514,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "What is Brownism?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "definition and explanation"
+  },
+  {
+   "idx": 6132,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Where is the Kilwa Tanga",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "location query"
+  },
+  {
+   "idx": 8725,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "How important is pilot communication with a non-towered controlled airport?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "information request"
+  },
+  {
+   "idx": 8359,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given these paragraphs, tell me what a recurrent neural network , and how it differs from a convolutional neural network.",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "neural network explanation"
+  },
+  {
+   "idx": 8793,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "In what year did Endless Nights come out?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 2686,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "How old was Pukeiti when he died?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual age query"
+  },
+  {
+   "idx": 10347,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "What are Vedas?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "general knowledge"
+  },
+  {
+   "idx": 3754,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given a reference text about LIV Golf, tell me what \"LIV\" means, when it was started and who financed it.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual request"
+  },
+  {
+   "idx": 13836,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given a reference text about NATO, when did Finland become a member?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual date"
+  },
+  {
+   "idx": 1937,
+   "category": "closed_qa",
+   "shape": "factual lookup",
+   "query": "Given the reference text about AC Milan, how many FIFA and UEFA trophies have they won?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual count"
+  },
+  {
+   "idx": 5926,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a shopping list for me and group the ingredients by type. I want to make stir-fried teriyaki tofu for dinner and I want enough ingredients to make a sauce, because I don't want to buy a bottle of sauce. This meal will serve four people.",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "shopping list request"
+  },
+  {
+   "idx": 3708,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Tell me a silly, short poem about sheep where the first letter of each new line when read from top to bottom spells out a secret message.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "creative writing request"
+  },
+  {
+   "idx": 8828,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "How can I thicken my soup recipe?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "cooking tip"
+  },
+  {
+   "idx": 5708,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a short story about an inn staffed by bears, birds, and sea creatures. The story should include details about the staff and the activities that the inn offers.",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "creative writing"
+  },
+  {
+   "idx": 9653,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a friendly letter to my landlord, convincing them to let me get a cat. His name is George and my name is Steve. I live alone in Unit 2C and I work long hours. Include details regarding my rental contract that currently only permits dogs under 25 pounds and caged animals and requires pet deposi",
+   "applicable": true,
+   "est_atoms": 10,
+   "kind": "letter writing"
+  },
+  {
+   "idx": 7266,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "How does a person get new hobbies once they are older?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "advice / self-help"
+  },
+  {
+   "idx": 7389,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a press release declaring the availability of IronChef, a cooking robot that can create various dishes in 5 cuisines. Be sure to mention some of its advanced technological features.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "press release request"
+  },
+  {
+   "idx": 13293,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a recipe for making garlic mashed potatoes which goes through step by step.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "recipe instructions"
+  },
+  {
+   "idx": 14179,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Imagine you are the last person on Earth. Write a diary entry describing your thoughts and feelings.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "creative writing"
+  },
+  {
+   "idx": 9748,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "What is the best method for setting up to hit a golf shot approach to a green?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "golf technique advice"
+  },
+  {
+   "idx": 6801,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write something you may never forget.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "creative writing"
+  },
+  {
+   "idx": 11798,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Which movie do you like the most and why do you like it?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "personal preference"
+  },
+  {
+   "idx": 4361,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write me a poem about data",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "poetry request"
+  },
+  {
+   "idx": 12912,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Why should you stay at our rental cabin in Speedway, Indiana?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "travel recommendation"
+  },
+  {
+   "idx": 4696,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "How would it feel to be the only person left alive in the US?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "speculative inquiry"
+  },
+  {
+   "idx": 6192,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "How to be a good human being?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "self-improvement advice"
+  },
+  {
+   "idx": 14511,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Come up with a marriage proposal in a holiday at Sicily.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "proposal suggestion"
+  },
+  {
+   "idx": 8535,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "What is the role of whistleblowers in a democratic market economy?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "conceptual explanation"
+  },
+  {
+   "idx": 10541,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a short paragraph on the impact of nutrition on human health.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "informational request"
+  },
+  {
+   "idx": 12549,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "What trait do you think everyone should have?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "open-ended opinion"
+  },
+  {
+   "idx": 14116,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write a letter to your friend expressing your feelings about earning your first wage.",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "letter composition"
+  },
+  {
+   "idx": 7160,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "Write about apple",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "informational request"
+  },
+  {
+   "idx": 2606,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "If you could come back to life as any person, animal or thing, what or who would you be and how would you live your second life?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "creative personal preference"
+  },
+  {
+   "idx": 2543,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "What is the 2nd amendment of the US constitution? Is it misunderstood?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "informational inquiry"
+  },
+  {
+   "idx": 1310,
+   "category": "creative_writing",
+   "shape": "creative",
+   "query": "What is the best way to put a toddler to sleep at night?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "parenting advice"
+  },
+  {
+   "idx": 7387,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Why do kids love peppa pig?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "kids media preference"
+  },
+  {
+   "idx": 13657,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "How long is the Mars 2020 mission?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 6106,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Why is University of Wisconsin Madison the best college?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "opinion-based question"
+  },
+  {
+   "idx": 4769,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "When is the best time to visit San Francisco?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "travel advice"
+  },
+  {
+   "idx": 2121,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is the best kind of bread?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "subjective preference"
+  },
+  {
+   "idx": 4760,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is baseball?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "definition question"
+  },
+  {
+   "idx": 8928,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Why was Abraham Lincoln a great President?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "historical analysis"
+  },
+  {
+   "idx": 11421,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What kind of salt should I use while cooking?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "cooking advice"
+  },
+  {
+   "idx": 11629,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is contemporary style of dance?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "definition and description"
+  },
+  {
+   "idx": 14939,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Behind Delta tables is the data stored in Parquet file formats?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "fact check"
+  },
+  {
+   "idx": 13124,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Why do humans like to drink water?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "human behavior question"
+  },
+  {
+   "idx": 11761,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is the best way to approach a new cat?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "how-to advice"
+  },
+  {
+   "idx": 11463,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is Gettysburg College?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "institution description"
+  },
+  {
+   "idx": 11079,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Why does in-person contact create more impactful human connections than relationships based on purely virtual meetings?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "comparative explanation"
+  },
+  {
+   "idx": 9370,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "As a leader, how do you build an environment of trust?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "leadership advice"
+  },
+  {
+   "idx": 6609,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "How many colours does a rainbow have?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 11736,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Why should one travel the world?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "open-ended question"
+  },
+  {
+   "idx": 12689,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What do Catholics believe?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "beliefs overview"
+  },
+  {
+   "idx": 2337,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is the meaning of life?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "philosophical inquiry"
+  },
+  {
+   "idx": 8063,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is a DBU?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "definition query"
+  },
+  {
+   "idx": 9930,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What do I need to be aware of when talking to an alien?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "open-ended advice"
+  },
+  {
+   "idx": 12510,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What is the difference between table salt and kosher salt?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "factual comparison"
+  },
+  {
+   "idx": 761,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What would be the pros and cons of replacing all civilian airplanes with dirigibles?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "pros and cons analysis"
+  },
+  {
+   "idx": 367,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "Let\u2019s solve the following math problem. Each rabbit has 4 feets and each duck has 2 feets. If there are in total 25 heads and 88 feets, how many rabbits and how many ducks are there?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "simple algebra"
+  },
+  {
+   "idx": 8168,
+   "category": "general_qa",
+   "shape": "advice / open",
+   "query": "What makes a good cocktail?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "how-to guide"
+  },
+  {
+   "idx": 704,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "From the passage identify the most common colloquial terms for dismissal in the United States and United Kingdom. Display the results in comma separated format.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 791,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Given this paragraph, extract a list of names that are playable by the user of this game.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 7157,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Who won the San Diego Film Critics Society Award for Best Cinematography in 2012?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 14325,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Please extract the stops of the South Western Mail in order in a list delimited by underscores and exclude return service.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 2327,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Extract the years that Ayrton Senna da Silva won the Formula One World Championship, and put them separated by comma.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual extraction"
+  },
+  {
+   "idx": 14139,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Extract the different storage configurations available to the iPhone 14 that are mentioned in the text. Put them in a comma separated list.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 5285,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Who is Ruth Bader Ginsburg?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "biographical inquiry"
+  },
+  {
+   "idx": 8755,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Who is TIME",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual identification"
+  },
+  {
+   "idx": 3154,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "How much renewable energy is produced and consumed in the United States?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 10236,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "What do the terms direct current (DC) or alternating current (AC) mean?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "definition query"
+  },
+  {
+   "idx": 3411,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "What does RAND Corporation do?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "information request"
+  },
+  {
+   "idx": 9906,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Who is country singer Jordan Davis",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 9399,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "What is power resource theory?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "conceptual explanation"
+  },
+  {
+   "idx": 7223,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "From the passage provided, extract the major cities in Telangana. Separate them with a comma.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 10604,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "From the passage provided, extract the names of moons/natural satellites of Mars.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "extraction request"
+  },
+  {
+   "idx": 11749,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Which of the following films came out in the 40s?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "film release query"
+  },
+  {
+   "idx": 4421,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Extract a list of all of the communties and counties mentioned in this article about SH 115.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 11602,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "According to the passage, mention some of Taylor\u2019s early albums.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information request"
+  },
+  {
+   "idx": 3988,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Name the affiliates of the Tata Group.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual list"
+  },
+  {
+   "idx": 12257,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Where was buddha born?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual location"
+  },
+  {
+   "idx": 14296,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Extract the types of communication methods that domestic cats use.",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "communication methods list"
+  },
+  {
+   "idx": 11995,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Extract the names of people mentioned and their significance in the following format:\n\n[Name]: [Significance]",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 5881,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "What are the official official forms of written Norwegian?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "language forms"
+  },
+  {
+   "idx": 7120,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "List all the people mentioned in this paragraph on the history of Unix",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 6569,
+   "category": "information_extraction",
+   "shape": "extraction",
+   "query": "Extract all the country names in the paragraph, and list them separated by commas.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 3751,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What is a sight-reading contest?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "definition and explanation"
+  },
+  {
+   "idx": 7742,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Which movie features the original song, \"City of Stars\"?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 8840,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Why is standard guitar tuning EADGBE?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "factual explanation"
+  },
+  {
+   "idx": 2851,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Why is LaSalle Street in Chicago important?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "factual explanation"
+  },
+  {
+   "idx": 9735,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What is Barkers Butts RFC?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 4290,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Why is the Alabama's football team called the Crimson Tide?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "historical explanation"
+  },
+  {
+   "idx": 9815,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Astronomers are finding new planets every day. There could be potentially billions of planetary systems in the universe. Compare the these discovered planetary systems with our own Solar system.",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "comparative analysis"
+  },
+  {
+   "idx": 9939,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "At what age should I get a shingles vaccine?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "medical advice"
+  },
+  {
+   "idx": 8500,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "When is cherry blossom season in Japan?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "travel information"
+  },
+  {
+   "idx": 1850,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What kind of species is the Eulima venusta",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "species description"
+  },
+  {
+   "idx": 3268,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What is a Put option in finance?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "financial concept explanation"
+  },
+  {
+   "idx": 1782,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Who are some of the most influential women's hockey players",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "list request"
+  },
+  {
+   "idx": 14298,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Who directed the first two episodes of season three of Game of Thrones?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 504,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What is an actuary?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "definition query"
+  },
+  {
+   "idx": 13255,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Is the manatee an endangered species?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 5970,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What is the difference between bourbon and whiskey?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "definition comparison"
+  },
+  {
+   "idx": 4586,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Tell me about cockney rhyming slang",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "informational request"
+  },
+  {
+   "idx": 14356,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Queen Elizabeth II was crowned at Westminster Abbey on which date?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual date query"
+  },
+  {
+   "idx": 8256,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What are the benefits of Microservices?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "benefit enumeration"
+  },
+  {
+   "idx": 11460,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Who was the Father of Elizabeth II ?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 7320,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Who where the San Diego Stingrays",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 10573,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Do vegetarians eat meat?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "factual clarification"
+  },
+  {
+   "idx": 13911,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "Which country has the largest population?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 2310,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "How do sailplanes (gliders) stay aloft?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "factual explanation"
+  },
+  {
+   "idx": 13422,
+   "category": "open_qa",
+   "shape": "factual / explanatory",
+   "query": "What was the name of Dr Dolittle\u2019s Parrot",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual recall"
+  },
+  {
+   "idx": 158,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What is game of Cricket?",
+   "applicable": true,
+   "est_atoms": 8,
+   "kind": "sports explanation"
+  },
+  {
+   "idx": 6400,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Who is Paul Cezanne?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 13225,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Provide a bulleted list of the results of the 1968 United States elections.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual list"
+  },
+  {
+   "idx": 9473,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Who sang Big Big Deal",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 13565,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Please give me a short bulleted list of the top achievements John Wooden had as a coach for the UCLA men's basketball team.",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "achievement list"
+  },
+  {
+   "idx": 10993,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Which company designed SoundBridge?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual query"
+  },
+  {
+   "idx": 1139,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What are some defining qualities of authoritarianism?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "political ideology"
+  },
+  {
+   "idx": 3369,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Please provide a list of Michael Jordan's accomplishments in the 1987-1988 NBA basketball season.",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "list of accomplishments"
+  },
+  {
+   "idx": 14092,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What are the principles of Judo's philosophy called and what do they imply?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual question"
+  },
+  {
+   "idx": 11308,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What's changed and unchanged for IKEA pencils through the years?",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "product comparison"
+  },
+  {
+   "idx": 12062,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Was Venice always part of Italy?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "historical inquiry"
+  },
+  {
+   "idx": 1539,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What was the primary mode of transportation across the San Francisco bay prior to the Golden Gate Bridge?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 5055,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Write some important points regarding Family Justice Council using given text as a reference",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "information request"
+  },
+  {
+   "idx": 11244,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Who is Jo\u00eblle Boutin?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "biographical inquiry"
+  },
+  {
+   "idx": 3859,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What is the total number of geographical entities (states, territories, regions) in Africa?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual count"
+  },
+  {
+   "idx": 3056,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Who is Prince (musician)?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 11066,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Share some key points about gem Ruby from the given text",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 1220,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Can you provide a summary of who Harvey Marion LaFollette was?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "biographical summary"
+  },
+  {
+   "idx": 6354,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "How many disciplines of rowing are there?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "factual inquiry"
+  },
+  {
+   "idx": 10863,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Please note down some points regarding Austrian Cup  from the given text",
+   "applicable": true,
+   "est_atoms": 7,
+   "kind": "information extraction"
+  },
+  {
+   "idx": 14644,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Tell me about the Mughal Empire?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "historical overview"
+  },
+  {
+   "idx": 8929,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "How large is South Africa's economy?",
+   "applicable": false,
+   "est_atoms": 0,
+   "kind": "economic size query"
+  },
+  {
+   "idx": 8036,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Give me a concise summary of the history of baseball",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "concise summary"
+  },
+  {
+   "idx": 12904,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "What is the meaning of the album title \"Flying Microtonal Banana\", by King Gizzard and the Lizard Wizard?",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "album title explanation"
+  },
+  {
+   "idx": 9589,
+   "category": "summarization",
+   "shape": "summarization",
+   "query": "Tell me something about actress Priyanka chopra, Can you please provide some information of her from given text in bulleted points",
+   "applicable": true,
+   "est_atoms": 6,
+   "kind": "factual info request"
+  }
+ ],
+ "api_calls_uncached": 200
+}

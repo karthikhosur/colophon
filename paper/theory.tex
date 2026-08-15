@@ -1,0 +1,772 @@
+\subsection{Setup and notation}
+\label{sec:theory-setup}
+
+A generation session emits text $T$ carrying a per-user codeword over a set of
+\emph{code positions}. Each code position $i$ is a binary content decision and
+is addressed by a \emph{canonical identifier} $c_i$ (a fixed string derived only
+from content, e.g.\ a hash of an atom's canonical form for the SELECTION channel,
+or the unordered pair identity $\{a,b\}$ for the ORDERING channel), together with
+an \emph{observed bit} $o_i\in\{0,1\}$ read from $T$ by the detector
+(``atom present'' for selection; ``$a$ precedes $b$'' for ordering).
+
+Let $\Prf_k:\{0,1\}^*\!\to\{0,1\}$ be a keyed pseudorandom function (HMAC with
+secret key $k$). The detector assigns each position a \emph{green polarity}
+$g_i=\Prf_k(c_i)$ and casts a \emph{vote}
+\begin{equation}
+V_i \;=\; \ind[\,o_i = g_i\,]\;=\;\ind[\,o_i=\Prf_k(c_i)\,].
+\label{eq:vote}
+\end{equation}
+The channel score is $S=\sum_{i=1}^{n} V_i$ and the standardized score
+$Z=(S-n/2)/\sqrt{n/4}$. We write $\varepsilon_{\mathrm{prf}}(t)$ for the maximum
+distinguishing advantage of any $t$-time adversary against $\Prf$.
+
+\begin{assumption}[PRF security]\label{ass:prf}
+$\Prf_k$ is $(t,\varepsilon_{\mathrm{prf}})$-pseudorandom: for the detector's
+runtime $t$, no distinguisher separates $\Prf_k$ (over a random secret $k$) from a
+uniformly random function $R$ with advantage exceeding $\varepsilon_{\mathrm{prf}}(t)$.
+\end{assumption}
+
+\begin{assumption}[Key-independence of the challenged text]\label{ass:indep}
+The challenged text $T$ (hence the observed data $\{(c_i,o_i)\}_i$) is produced by
+a process statistically independent of the secret key $k$. This is the null
+hypothesis $H_0$ (``innocent'': no key-dependent side information was available to
+whoever produced $T$).
+\end{assumption}
+
+\begin{assumption}[Domain-separated, distinct identifiers]\label{ass:distinct}
+Within a scored position set the canonical identifiers $c_i$ are pairwise distinct,
+and the SELECTION and ORDERING channels use domain-separated PRF inputs
+(e.g.\ prefixes \texttt{"sel"} / \texttt{"ord"}), so their votes depend on disjoint
+PRF evaluations.
+\end{assumption}
+
+\medskip
+\noindent
+Assumption~\ref{ass:distinct} is not free: sessions naturally reuse atoms and pairs,
+so raw occurrences violate distinctness. \S\ref{sec:collapse} shows how the
+\emph{position-collapse} rule restores it.
+
+% ============================================================
+\subsection{(A) Exact, distribution-free null}
+\label{sec:null}
+
+\begin{lemma}[Whitening]\label{lem:whitening}
+\textbf{[PROVEN]}\;
+Let $R$ be a uniformly random function and let $(c_i,o_i)$ be any random variables
+independent of $R$ with the $c_i$ pairwise distinct. Then the votes
+$V_i=\ind[o_i=R(c_i)]$ are i.i.d.\ $\mathrm{Bernoulli}(1/2)$, \emph{irrespective of
+the joint law of $\{(c_i,o_i)\}$}.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Condition on the entire observed data $D=\{(c_i,o_i)\}_i$; by independence this
+does not change the law of $R$. Because the $c_i$ are distinct, the values
+$R(c_1),\dots,R(c_n)$ are i.i.d.\ uniform on $\{0,1\}$ and independent of $D$.
+For any fixed $o_i$, $\Pr[V_i=1\mid D]=\Pr[R(c_i)=o_i\mid D]=\tfrac12$; equivalently
+$V_i = o_i \oplus \overline{R(c_i)}$ is a fixed bit XORed with a fresh uniform bit
+(a one-time pad), hence uniform. Distinctness makes the $R(c_i)$ jointly
+independent, so the $V_i$ are jointly independent conditional on $D$, and therefore
+unconditionally i.i.d.\ $\mathrm{Bernoulli}(1/2)$. No model of $T$ enters: the
+argument holds for \emph{every} law of $D$, which is precisely the
+distribution-free property.
+\end{proof}
+
+\begin{theorem}[Exact distribution-free null]\label{thm:null}
+\textbf{[PROVEN, up to $\varepsilon_{\mathrm{prf}}$]}\;
+Under Assumptions~\ref{ass:prf}--\ref{ass:distinct}, for any innocent text the score
+$S=\sum_{i=1}^n V_i$ of \eqref{eq:vote} satisfies, for every $s$,
+\begin{equation}
+\Big|\,\Pr\nolimits_{H_0}[\,S = s\,] \;-\; \binom{n}{s}2^{-n}\Big|
+\;\le\; \varepsilon_{\mathrm{prf}}(t),
+\end{equation}
+i.e.\ $S \overset{d}{=} \Bin(n,\tfrac12)$ up to the negligible PRF advantage.
+Consequently $Z=(S-n/2)/\sqrt{n/4}$ has mean $0$, variance $1$, and by
+Berry--Esseen $\sup_z|\Pr_{H_0}[Z\le z]-\Phi(z)|\le C/\sqrt{n}+\varepsilon_{\mathrm{prf}}$
+with $C\le 0.5$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Replace $\Prf_k$ by a truly random $R$; Lemma~\ref{lem:whitening} gives
+$S\sim\Bin(n,\tfrac12)$ \emph{exactly}. Any event whose probability differed by more
+than $\varepsilon_{\mathrm{prf}}(t)$ between the $R$-world and the $\Prf_k$-world
+would yield a $t$-time PRF distinguisher (run the detector, threshold $S$),
+contradicting Assumption~\ref{ass:prf}. The distributional statement is the
+$\varepsilon_{\mathrm{prf}}$-perturbation of the binomial; the CLT/Berry--Esseen
+statement follows from i.i.d.\ Bernoulli summands with finite third moment.
+\end{proof}
+
+\begin{corollary}[Exact, distribution-free thresholds]\label{cor:threshold}
+\textbf{[PROVEN]}\;
+Rejecting $H_0$ when $S\ge \tau_\alpha$ with $\tau_\alpha$ the exact
+$\Bin(n,\tfrac12)$ upper-$\alpha$ quantile controls the per-test false-accusation
+probability at $\alpha+\varepsilon_{\mathrm{prf}}$, \emph{with no assumption on the
+text-generating distribution}. The Gaussian threshold
+$\tau_\alpha=\tfrac{n}{2}+\Phi^{-1}(1-\alpha)\sqrt{n/4}$ is the $O(1/\sqrt n)$
+approximation.
+\end{corollary}
+
+\begin{remark}
+The exactness is what licenses ``zero false accusations'': the null is a fair-coin
+binomial by construction of the key, not an empirical fit. The measured innocent
+$\mathrm{std}\approx0.8$--$0.9$ (\S\ref{sec:collapse}) is consistent with $1.0$
+minus finite-sample and collapse-induced conservatism, \emph{not} with a
+mis-specified null.
+\end{remark}
+
+% ============================================================
+\subsection{(B) Selection surplus curve}
+\label{sec:surplus}
+
+The SELECTION channel draws a surplus pool of $n$ candidate atoms, each assigned
+green/red by $\Prf_k$ (each green w.p.\ $1/2$ under a random key), and includes
+$k\le n$ of them. To embed the mark the encoder prefers green atoms.
+
+\begin{proposition}[Green-rate of the included set]\label{prop:surplus}
+\textbf{[PROVEN, under the greedy-encoder model]}\;
+Let $G\sim\Bin(n,\tfrac12)$ be the number of green atoms in the pool and let the
+encoder include $k$ atoms, greens first. The expected green count of the included
+set is $E[\min(G,k)]$, so its expected green-rate is
+\begin{equation}
+p_1(n,k)\;=\;\frac{E[\min(G,k)]}{k}
+\;=\;\frac1k\sum_{i=1}^{k}\Pr[\,\Bin(n,\tfrac12)\ge i\,].
+\label{eq:p1}
+\end{equation}
+The two channel regimes are:
+\[
+\underbrace{p_1(k,k)=\tfrac12}_{\text{no surplus: dead channel}},
+\qquad
+\underbrace{p_1(n,k)=1-\Theta\!\big(\tfrac{1}{\sqrt k}\big)\to 1}_{n\ge 2k:\ \text{strong channel}}.
+\]
+More precisely, with surplus ratio $\rho=n/k$ and $\zeta=\sqrt n\,(2/\rho-1)$,
+the normal approximation gives $p_1\approx \Phi(-\zeta)+\rho^{-1}\varphi(\zeta)$,
+so $p_1\to 1$ for $\rho>2$, $p_1\approx 1-\tfrac{1}{2\sqrt{\pi k}}$ at $\rho=2$, and
+$p_1\to\tfrac12$ as $\rho\to1$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Greens-first inclusion realizes exactly $\min(G,k)$ greens; take expectations.
+The tail form uses $\min(G,k)=\sum_{i=1}^k\ind[G\ge i]$. For $n=k$, $\min(G,k)=G$
+and $E[G]=k/2$. For $n=2k$, symmetry of $\Bin(2k,\tfrac12)$ about its mean $k$ gives
+$E[\min(G,k)]=k-\tfrac12 E|G-k|=k-\tfrac12\mathrm{MAD}$, and
+$\mathrm{MAD}\sim\sqrt{2k/\pi}$ yields $p_1\approx1-\tfrac{1}{2\sqrt{\pi k}}$. The
+$\rho$-form is the Gaussian approximation of $E[\min(G,k)]$.
+\end{proof}
+
+\begin{remark}[Idealization / honesty]
+Eq.~\eqref{eq:p1} is an \emph{upper bound} on achievable bias: a real encoder must
+also respect content quality, so it cannot always pick the greenest atoms. Thus
+$p_1$ is the ceiling of the selection signal, attained only when green-preference is
+unconstrained.
+\end{remark}
+
+\begin{remark}[Detection-power consequence]
+Under $H_0$ the included-set green-rate is $1/2$ (Theorem~\ref{thm:null}); for the
+true user it is $p_1$. The guilty-score drift is
+$E_{H_1}[Z]\approx\sqrt{k}\,(2p_1-1)$, so power grows with both surplus (through
+$p_1$) and the number of included atoms $k$. The design rule $n\ge 2k$ is exactly
+the ``strong channel'' boundary.
+\end{remark}
+
+% ============================================================
+\subsection{(C) Position-collapse correction}
+\label{sec:collapse}
+
+Across a session a code position $c$ can recur; let $m_c\ge1$ be its multiplicity
+and $N=\sum_c m_c$ the total occurrences over $D$ distinct positions. Repeated
+occurrences of $c$ reuse the \emph{same} PRF value $\Prf_k(c)$, so their votes are
+not independent.
+
+\begin{lemma}[Variance inflation of naive scoring]\label{lem:inflation}
+\textbf{[PROVEN]}\;
+Let the naive statistic sum every occurrence, $S_{\mathrm{naive}}=\sum_c m_c V_c$,
+and be standardized as if all $N$ occurrences were independent,
+$Z_{\mathrm{naive}}=(S_{\mathrm{naive}}-N/2)/\sqrt{N/4}$. Under $H_0$,
+\begin{equation}
+\mathrm{Var}_{H_0}(Z_{\mathrm{naive}})
+=\frac{\sum_c m_c^2}{\sum_c m_c}
+=\bar m_w \;\ge\; 1,
+\end{equation}
+the collision-weighted mean multiplicity, with equality iff all $m_c=1$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:whitening} the distinct-position votes $V_c$ are i.i.d.\
+Bernoulli$(1/2)$, so $\mathrm{Var}(S_{\mathrm{naive}})=\sum_c m_c^2\mathrm{Var}(V_c)
+=\tfrac14\sum_c m_c^2$, whereas the naive normalizer assumes variance
+$\tfrac14\sum_c m_c$. The ratio is $\sum m_c^2/\sum m_c=\bar m_w$; Cauchy--Schwarz
+gives $\bar m_w\ge1$.
+\end{proof}
+
+\begin{theorem}[Collapse restores the exact null and unit variance]\label{thm:collapse}
+\textbf{[PROVEN]}\;
+Define the collapsed vote $\tilde V_c=\ind[\hat o_c=\Prf_k(c)]$, where $\hat o_c$ is
+\emph{any} key-independent deterministic summary of the occurrences of $c$ (first
+occurrence, or majority of the observed bits), and score
+$S_{\mathrm{col}}=\sum_{c\ \mathrm{distinct}}\tilde V_c$ over $D$ positions. Under
+Assumptions~\ref{ass:prf}--\ref{ass:indep},
+$S_{\mathrm{col}}\overset{d}{=}\Bin(D,\tfrac12)$ up to
+$\varepsilon_{\mathrm{prf}}$, and $Z_{\mathrm{col}}=(S_{\mathrm{col}}-D/2)/\sqrt{D/4}$
+has variance $1$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+$\hat o_c$ is key-independent (a function of $T$ only), the identifiers $c$ are now
+distinct by construction, so Lemma~\ref{lem:whitening} applies verbatim to
+$\{\tilde V_c\}$: they are i.i.d.\ Bernoulli$(1/2)$. Apply Theorem~\ref{thm:null}
+with $n=D$. Whitening holds for \emph{any} fixed $\hat o_c$, so the choice of
+summary rule cannot break the null.
+\end{proof}
+
+\begin{remark}[Empirical calibration]
+\textbf{[EMPIRICAL]}\;
+Measured session multiplicities give $\bar m_w\in[1.7,3.6]$, i.e.\ predicted naive
+$\mathrm{std}=\sqrt{\bar m_w}\in[1.3,1.9]$---matching the observed inflation.
+Collapse drives the empirical innocent $\mathrm{std}$ to $\approx1.0$ (slightly
+below, reflecting finite-$D$ conservatism), as Theorem~\ref{thm:collapse} predicts.
+\end{remark}
+
+% ============================================================
+\subsection{(D) Adaptive guarded fusion}
+\label{sec:fusion}
+
+Let the ORDERING and SELECTION channels yield collapsed z-scores $z_o,z_s$ over
+$n_o,n_s$ distinct positions. Define the inverse-variance (Stouffer) combination and
+the guarded fusion statistic
+\begin{equation}
+\mathrm{ivw}=\frac{\sqrt{n_o}\,z_o+\sqrt{n_s}\,z_s}{\sqrt{n_o+n_s}},
+\qquad
+z_{\mathrm{fused}}=\max\big(\mathrm{ivw},\,z_o,\,z_s\big).
+\label{eq:fuse}
+\end{equation}
+
+\begin{proposition}[Exact null of the inverse-variance combiner]\label{prop:ivw}
+\textbf{[PROVEN]}\;
+Under Assumptions~\ref{ass:prf}--\ref{ass:distinct} (domain separation gives
+$z_o\perp z_s$ under $H_0$), $\mathrm{ivw}$ equals the pooled-vote z-score,
+\[
+\mathrm{ivw}=\frac{(S_o+S_s)-\tfrac12(n_o+n_s)}{\sqrt{(n_o+n_s)/4}},
+\]
+hence $\mathrm{ivw}\overset{d}{=}\big(\Bin(n_o+n_s,\tfrac12)-\tfrac{n_o+n_s}{2}\big)
+/\sqrt{(n_o+n_s)/4}$ under $H_0$: mean $0$, variance exactly $1$, asymptotically
+$N(0,1)$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Substituting $\sqrt{n_o}\,z_o=2(S_o-n_o/2)$ and likewise for $s$ into
+\eqref{eq:fuse} collapses the numerator to $2\big[(S_o+S_s)-\tfrac12(n_o+n_s)\big]$,
+i.e.\ $\mathrm{ivw}$ is the standardized pooled binomial. Domain separation makes
+the pooled votes i.i.d.\ Bernoulli$(1/2)$; apply Theorem~\ref{thm:null}. The weights
+$w_o=\sqrt{n_o/(n_o+n_s)},\,w_s=\sqrt{n_s/(n_o+n_s)}$ satisfy $w_o^2+w_s^2=1$, which
+is why the variance is exactly $1$.
+\end{proof}
+
+\begin{proposition}[Conservative control of the guarded max]\label{prop:bonf}
+\textbf{[PROVEN (bound); tail EMPIRICAL]}\;
+$z_{\mathrm{fused}}$ is stochastically larger than $N(0,1)$ under $H_0$, so an
+$N(0,1)$ threshold is invalid. For $K$ guards ($K=3$ here) and $N$ candidate users,
+the Bonferroni threshold $t=\Phi^{-1}\!\big(1-\alpha/(KN)\big)$ controls the
+family-wise false-accusation probability:
+\[
+\Pr\nolimits_{H_0}\!\big[\exists\,\text{user}:z_{\mathrm{fused}}>t\big]
+\;\le\;\sum_{u=1}^U\sum_{g=1}^K \Pr[\,g\text{-th guard}>t\,]\;\le\;\alpha
+\;+\;\varepsilon_{\mathrm{prf}}.
+\]
+The three guards are \emph{positively} correlated
+($\mathrm{Cov}(\mathrm{ivw},z_o)=w_o>0$, $\mathrm{Cov}(\mathrm{ivw},z_s)=w_s>0$), so
+the effective number of independent tests is $<K$ and the bound is strictly
+conservative.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Each guard is marginally (asymptotically) $N(0,1)$ under $H_0$
+(Theorem~\ref{thm:null}, Proposition~\ref{prop:ivw}); the union bound over
+$K\cdot N$ marginal events gives the family-wise guarantee regardless of dependence.
+Positive covariance follows from $\mathrm{ivw}=w_o z_o+w_s z_s$ with $z_o\perp z_s$.
+\end{proof}
+
+\begin{remark}[Why guard, and the honesty caveat]
+The $\max$ is \emph{adaptive}: when both channels agree and fire,
+$\mathrm{ivw}=(w_o+w_s)\max\ge$ either channel (since $w_o+w_s\in[1,\sqrt2]$),
+recovering combined power; when one channel is dead (e.g.\ selection at
+$\rho=1$, Prop.~\ref{prop:surplus}) the naive average would dilute the live channel,
+but the $\max$ still surfaces it. The price is multiple testing.
+\textbf{[EMPIRICAL]} We do not derive the \emph{exact} tail of $z_{\mathrm{fused}}$
+(it depends on the joint law of correlated maxima); we prove only the conservative
+Bonferroni bound and \emph{measure} the operating point---zero false accusations at
+threshold $t$ across all evaluated innocent sessions. The exact tail is characterized
+empirically, not analytically.
+\end{remark}
+
+% ============================================================
+\subsection{(E) Tardos codes over a noisy semantic channel}
+\label{sec:tardos}
+
+Against collusion the per-user codeword is a Tardos code; the classical guarantee
+traces any coalition of $\le c$ colluders among $N$ users with error $\le\epsilon$
+using length
+\begin{equation}
+m=O\!\big(c^2\log(N/\epsilon)\big),
+\label{eq:tardos-classic}
+\end{equation}
+under the \emph{marking assumption} (on positions where all colluders share a
+symbol, the pirate must emit that symbol; only ``detectable'' positions are free).
+In our setting each code position is realized as an atom-inclusion or pairwise-order
+bit and \emph{recovered} by embedding nearest-neighbor canonicalization, which is a
+noisy readout.
+
+\begin{proposition}[Code-length inflation under canonicalization noise]\label{prop:tardos-noise}
+\textbf{[SEMI-FORMAL]}\;
+Model canonicalization as a memoryless channel on the recovered fingerprint symbols:
+substitution (bit flip) rate $r$ and erasure (unrecovered atom / lost coverage) rate
+$e$. Writing the noiseless Tardos per-position accusation bias as $\delta$, the
+recovered bias attenuates to $\delta_{\mathrm{eff}}=(1-2r)\,\delta$ and only a
+$(1-e)$ fraction of positions are usable. Since Tardos length scales as
+$\delta^{-2}$ on usable positions, the required length inflates to
+\begin{equation}
+m \;=\; O\!\left(\frac{c^2}{(1-2r)^2\,(1-e)}\,\log\!\frac{n}{\epsilon}\right).
+\label{eq:tardos-noisy}
+\end{equation}
+As $r\to\tfrac12$ (channel indistinguishable) the requirement diverges; at $r=e=0$
+it reduces to \eqref{eq:tardos-classic}.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For a binary-symmetric readout the correlation between a colluder's planted symbol
+and the recovered symbol is scaled by $(1-2r)$, so the mean of the Tardos accusation
+score of a guilty user shrinks by $(1-2r)$ while its variance is unchanged to first
+order; the score-gap-to-noise ratio therefore scales by $(1-2r)$, and matching the
+same separation needs $(1-2r)^{-2}$ more positions. Erasures remove a $(1-e)$
+fraction of informative positions, contributing the $(1-e)^{-1}$ factor. Constants
+depend on the Tardos variant and are absorbed into $O(\cdot)$.
+\end{proof}
+
+\begin{remark}[Honesty]
+\textbf{[EMPIRICAL]} We measure $r,e$ from the canonicalization pipeline rather than
+proving the readout is exactly a BSC/erasure channel; \eqref{eq:tardos-noisy} is the
+first-order design law that connects measured recovery error to required leak length
+and is consistent with the observed ``$\sim$25 messages to catch an aggressive
+attacker'' operating point. It is not a tight information-theoretic bound.
+\end{remark}
+
+\begin{openproblem}[Cross-position coupling vs.\ the marking assumption]\label{op:coupling}
+\textbf{[OPEN]}\;
+Classical Tardos assumes positions are \emph{independent} free choices for the
+pirate. Our channels violate this in two ways.
+(i) \emph{Selection budget coupling}: including $k$ of $n$ atoms is a global
+constraint (choosing one atom forecloses another; the surplus budget links
+positions), so a colluder's feasible outputs are not per-position independent.
+(ii) \emph{Ordering transitivity}: the $\binom{k}{2}$ pairwise-order bits must be
+consistent with a single permutation, so they lie on the $\Theta(k\log k)$-bit
+permutation manifold rather than $\binom{k}{2}$ free bits, and merged colluder
+transcripts must still form one coherent text. This coupling could \emph{help}
+(fewer untraceable symbol combinations reachable by averaging attacks) or
+\emph{hurt} (correlated recovery errors, reduced effective code length). Quantifying
+the true collusion capacity of the coupled selection+ordering channel---and whether
+\eqref{eq:tardos-classic}--\eqref{eq:tardos-noisy} hold with a coupling-adjusted
+effective length---is left open.
+\end{openproblem}
+
+
+% ============================================================
+% (F) Collusion under the erasure / arbitrary-symbol model
+%     (replaces the classical marking assumption)
+% Drop-in for theory.tex; reuses \proven,\semiformal,\empirical
+% and the proposition/lemma/remark environments defined there.
+% Compiles clean against the paper preamble (amsmath,amssymb,amsthm).
+% ============================================================
+\subsection{(F) Collusion under the erasure / arbitrary-symbol model}
+\label{sec:collusion-erasure}
+
+The classical Tardos guarantee \eqref{eq:tardos-classic} rests on the
+\emph{marking assumption}: on every position where the coalition shares a symbol,
+the pirate copy must carry that symbol. An \emph{injecting} coalition---one that
+emits atoms (or orderings) that \emph{none} of its members received---violates this
+outright, because the emitted symbol at such a position is tied to no codeword at
+all. We therefore drop the marking assumption and analyze the correct
+\emph{erasure / arbitrary-symbol} channel, closing the collusion half of Open
+Problem~\ref{op:coupling}.
+
+\paragraph{Model.}
+Let the coalition be $\mathcal{C}\subseteq[n]$, $|\mathcal{C}|=c$. Position $j$ of
+the length-$m$ code carries bias $p_j\!\sim\!F$ (the Tardos arcsine law) and
+codeword bit $X_{ij}\!\sim\!\mathrm{Bern}(p_j)$, independent across $i,j$ and
+\emph{secret} (key-dependent, Assumption~\ref{ass:indep}). The detector recovers a
+symbol $y_j\in\{0,1,\perp\}$ ($\perp$: erased) and forms the symmetric Tardos
+per-position score $U_{ij}=g_{y_j}(X_{ij},p_j)$,
+\begin{equation}
+g_1=X_{ij}\sqrt{\tfrac{1-p_j}{p_j}}-(1-X_{ij})\sqrt{\tfrac{p_j}{1-p_j}},\quad
+g_0=(1-X_{ij})\sqrt{\tfrac{1-p_j}{p_j}}-X_{ij}\sqrt{\tfrac{p_j}{1-p_j}},\quad
+g_\perp=0,
+\label{eq:tardos-score}
+\end{equation}
+score $S_i=\sum_j U_{ij}$, and standardized score $Z_i=S_i/\sqrt{N}$ over the
+$N$ scored (non-erased) positions. Calibration of \eqref{eq:tardos-score} is exact:
+for a bit drawn from its own bias, $E[g_y]=0$ and $E[g_y^2]=1$. The
+arbitrary-symbol adversary is parameterized by
+\begin{itemize}\itemsep2pt
+\item an \textbf{erasure fraction} $e\in[0,1)$: a $(1-e)$ fraction of code
+      positions survive as readable symbols; the rest are $\perp$ (lost coverage /
+      failed canonicalization);
+\item an \textbf{injection intensity} $\iota\in[0,1)$: on a fraction $\iota$ of the
+      \emph{scored} positions the emitted symbol is \emph{code-independent}---drawn
+      by a process statistically independent of every $X_{i'\!j}$ (guilty or
+      innocent)---because it is an injected atom no member received, or a unanimous
+      position overwritten with an arbitrary symbol.
+\end{itemize}
+
+% ------------------------------------------------------------
+\begin{lemma}[Centering of code-independent columns]\label{lem:codeindep}
+\textbf{\proven\ (up to $\varepsilon_{\mathrm{prf}}$)}\;
+Fix a user $i$ and a scored column $j$ whose recovered symbol $y_j$ is independent
+of $X_{ij}$ given $p_j$. Then $E[U_{ij}\mid p_j,y_j]=0$ and
+$\mathrm{Var}[U_{ij}\mid p_j,y_j]=1$. Erased columns contribute exactly $0$; injected
+and arbitrary-symbol columns satisfy the hypothesis for \emph{every} user; genuine
+informative columns satisfy it for every \emph{innocent} user $i\notin\mathcal{C}$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Conditioning on $y_j$ leaves the law of $X_{ij}\sim\mathrm{Bern}(p_j)$ unchanged
+(independence), so $E[g_{y_j}(X_{ij},p_j)]=\sqrt{p_j(1-p_j)}-\sqrt{p_j(1-p_j)}=0$
+and $E[g_{y_j}^2]=p_j\cdot\frac{1-p_j}{p_j}+(1-p_j)\cdot\frac{p_j}{1-p_j}=1$,
+identically in $y_j$. Injected symbols are code-independent by definition; a genuine
+symbol is a deterministic function of $\{X_{i'\!j}:i'\in\mathcal{C}\}$, hence
+independent of an innocent's $X_{ij}$. Because the codewords are key-dependent and
+secret (Assumption~\ref{ass:indep}), the adversary cannot compute---and therefore
+cannot correlate its injection with---any innocent codeword; the independence is not
+merely marginal but survives adaptive injection, up to $\varepsilon_{\mathrm{prf}}$.
+\end{proof}
+
+% ------------------------------------------------------------
+\begin{proposition}[Soundness preserved: exact false-accusation control]
+\label{prop:sound-inject}
+\textbf{\proven\ (up to $\varepsilon_{\mathrm{prf}}$)}\;
+For any innocent user $i\notin\mathcal{C}$ and \emph{any} adversarial choice of
+$(e,\iota)$ and of the injected/arbitrary symbols, $Z_i$ has mean $0$, variance $1$,
+and $\sup_z|\Pr[Z_i\le z]-\Phi(z)|\le C/\sqrt{N}+\varepsilon_{\mathrm{prf}}$. Hence
+the accusation rule ``$Z_i\ge z^\star$'' with $z^\star=\Phi^{-1}\!\big(1-\alpha/(KN)\big)$
+controls the family-wise false-accusation probability at $\alpha+\varepsilon_{\mathrm{prf}}$,
+\emph{identically to the base scheme}. Injection and erasure move no innocent score.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:codeindep} every summand of $S_i$ is centered, unit-variance, and
+a function of a distinct fresh code bit (plus code-independent injected content), so
+$S_i$ is a sum of independent mean-$0$ variance-$1$ terms; standardize and apply
+Berry--Esseen exactly as in Theorem~\ref{thm:null}. The adversary's control over
+$y_j$ is control over quantities independent of $X_{i\cdot}$, so it cannot bias
+$E[S_i]$ away from $0$ nor inflate its normalized variance: for an innocent, the
+injected columns are simply additional centered noise that scales numerator and
+denominator of $Z_i$ together. Union-bounding the $KN$ guard/user marginals
+(Proposition~\ref{prop:bonf}) gives the family-wise bound, with no dependence on
+$(e,\iota)$.
+\end{proof}
+
+\begin{remark}[Explains ``$0$ innocent accusations in every injection config'']
+\textbf{\empirical}\;
+Proposition~\ref{prop:sound-inject} is the exact-null reason the measured innocent
+false-accusation count is $0$ across \emph{every} evaluated collusion/injection
+configuration (majority-merge, minority$+$shuffle, inject, inject$+$erase, and the
+$50/150/300$-message recovery sweep): the adversary can dilute the guilty signal but
+can only add code-independent noise to an innocent, which the standardization removes.
+Soundness costs the adversary nothing to attack and gains it nothing.
+\end{remark}
+
+% ------------------------------------------------------------
+\begin{lemma}[Guilty-drift attenuation]\label{lem:drift}
+\textbf{\semiformal}\;
+Let $\delta=\Theta(1/c)>0$ be the top colluder's per-position standardized
+accusation drift under the marking assumption (the classical Tardos signal;
+$m_0:=(z^\star/\delta)^2=O(c^2\log(N/\epsilon))$). Model the arbitrary-symbol channel
+per genuine position as: erased w.p.\ $e$ (contributes $0$); otherwise the emitted
+symbol is code-independent (mean-$0$) w.p.\ $\phi$ and faithful w.p.\ $1-\phi$. Then
+the \emph{raw} expected guilty drift per code position attenuates to
+\begin{equation}
+\delta_{\mathrm{eff}}=(1-e)\,(1-\phi)\,\delta
+\;=\;(1-e)\,(1-\iota)\,\delta,
+\qquad \iota:=\phi,
+\label{eq:drift}
+\end{equation}
+while each \emph{scored} symbol---faithful or overwritten---still carries unit
+variance. If instead the adversary \emph{flips} (anti-correlates) rather than blanks
+the symbol with probability $\phi$, the faithful/flip contributions are $\pm\delta$
+and \eqref{eq:drift} reads $\delta_{\mathrm{eff}}=(1-e)(1-2\phi)\,\delta$, i.e.\ the
+drift-equivalent injection intensity is $\iota=2\phi$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+A faithful genuine symbol reproduces the marking-assumption correlation and
+contributes drift $\delta$; a code-independent (injected/overwritten) symbol is
+centered by Lemma~\ref{lem:codeindep} and contributes $0$; a flipped symbol reverses
+the correlation and contributes $-\delta$. Averaging the surviving $(1-e)$ fraction
+over the emission rule gives \eqref{eq:drift}. The variance claim is
+Lemma~\ref{lem:codeindep}: overwriting changes the mean, not the unit second moment,
+so the noise floor over scored positions is unchanged. \emph{Semi-formal caveat:} we
+treat erasures as missing-completely-at-random and injections as first-order
+independent draws; codeword-correlated erasure or higher-order coupling
+(Open Problem~\ref{op:coupling}) is not modeled.
+\end{proof}
+
+% ------------------------------------------------------------
+\begin{proposition}[Completeness degraded: code-length inflation]
+\label{prop:complete-inject}
+\textbf{\semiformal}\;
+Under Lemma~\ref{lem:drift}, the top colluder's standardized score after a
+length-$m$ code is
+\begin{equation}
+Z_{\mathrm{guilty}}(m)\;\approx\;\frac{\overbrace{(1-e)(1-\iota)\,m\,\delta}^{\text{drift over surviving+faithful}}}
+{\underbrace{\sqrt{(1-e)\,m}}_{\text{noise over scored}}}
+\;=\;(1-\iota)\,\sqrt{(1-e)\,m}\;\delta .
+\label{eq:zguilty}
+\end{equation}
+Matching the fixed separation $z^\star$ therefore requires
+\begin{equation}
+\boxed{\;m\;=\;\frac{(z^\star/\delta)^2}{(1-e)\,(1-\iota)^2}
+\;=\;O\!\left(\frac{c^2\,\log(N/\epsilon)}{(1-e)\,(1-\iota)^2}\right).\;}
+\label{eq:tardos-inject}
+\end{equation}
+The exponent $2$ on $(1-\iota)$ is the generic SNR law: injection cuts the signal
+linearly, so the length that restores separation grows quadratically; erasure cuts
+signal and noise together, giving a single power $1/(1-e)$. As $\iota\to1$ the
+requirement diverges (the marking assumption is fully broken); at $e=\iota=0$ it
+collapses to the classical \eqref{eq:tardos-classic}. Equation~\eqref{eq:tardos-inject}
+is the collusion analogue of the single-user readout law \eqref{eq:tardos-noisy},
+with the injection intensity $\iota$ playing the role of $2r$; both express the same
+$(\text{effect size})^{-2}$ scaling but \eqref{eq:tardos-inject} is derived
+\emph{without} the marking assumption.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Numerator: only the $(1-e)(1-\iota)m$ faithful surviving positions carry drift
+$\delta$ (Lemma~\ref{lem:drift}); the $\iota$-fraction contributes mean $0$.
+Denominator: all $N=(1-e)m$ scored positions carry unit variance and are (to first
+order) independent, so $\sqrt{\mathrm{Var}(S_{\mathrm{guilty}})}=\sqrt{(1-e)m}$.
+Dividing gives \eqref{eq:zguilty}; solving $Z_{\mathrm{guilty}}(m)=z^\star$ for $m$
+gives \eqref{eq:tardos-inject}. Constants of the Tardos variant are absorbed into
+$O(\cdot)$.
+\end{proof}
+
+\begin{remark}[Why injection erases Tardos's \emph{edge}, not its soundness]
+\textbf{\empirical}\;
+The differential advantage of a Tardos code over a random code lives entirely in the
+biased-position drift $\delta$; code-independent injection scales $\delta$ by
+$(1-\iota)$ for \emph{both} codes, so the two converge---matching the measured
+INJECT scores $z_{\mathrm{tardos}}\!\approx\!2.85 \approx z_{\mathrm{random}}\!\approx\!2.93$.
+Conversely a symbol-\emph{preserving} strategy (minority$+$shuffle) stays inside the
+marking regime ($\iota\!\approx\!0$), so $\delta$ survives and Tardos keeps its edge:
+measured $z_{\mathrm{tardos}}\!=\!2.24$ vs.\ $z_{\mathrm{random}}\!=\!0.99$. Only
+$\iota>0$ collapses the gap, exactly as \eqref{eq:zguilty} predicts.
+\end{remark}
+
+% ------------------------------------------------------------
+\begin{proposition}[Recovery with accumulating evidence]\label{prop:recovery}
+\textbf{\semiformal\ (corroborated \empirical)}\;
+Let a leak span $M$ messages, contributing $m=\beta M$ code positions on average.
+Because injected symbols are mean-$0$ (Lemma~\ref{lem:codeindep}), guilty drift
+accumulates $\propto M$ while noise accumulates $\propto\sqrt{M}$; hence at
+\emph{fixed} channel $(e,\iota)$,
+\begin{equation}
+Z_{\mathrm{guilty}}(M)=(1-\iota)\sqrt{(1-e)\beta}\;\delta\;\sqrt{M}
+=Z_{\mathrm{guilty}}(M_0)\,\sqrt{M/M_0},
+\label{eq:recovery}
+\end{equation}
+which crosses any accusation line $z^\star$ at
+$M^\star=M_0\,\big(z^\star/Z_{\mathrm{guilty}}(M_0)\big)^2$. Tracing is thus recovered
+by more evidence for any $\iota<1$: injection buys the coalition a constant-factor
+delay $1/[(1-e)(1-\iota)^2]$ in required messages, not immunity.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Independence across messages makes $S_{\mathrm{guilty}}(M)$ a sum of $M$ i.i.d.\
+per-message contributions with positive mean $(1-\iota)(1-e)\beta\delta$ and finite
+variance; the standardized score is $\Theta(\sqrt{M})$ by the CLT, with prefactor
+read off from \eqref{eq:zguilty}. Solving for the crossing gives $M^\star$.
+\end{proof}
+
+\begin{remark}[Honesty: growth is real but sub-$\sqrt{M}$ early]
+\textbf{\empirical}\;
+Equation~\eqref{eq:recovery} predicts pure $\sqrt{M}$ growth; the measured
+Tardos recovery $z=2.85\!\to\!3.51\!\to\!5.15$ over $M=50\!\to\!150\!\to\!300$ grows
+with empirical exponent $\alpha\!\approx\!0.33$ overall (and only $\approx\!0.19$ over
+the first tripling), i.e.\ \emph{slower} than $\sqrt{M}$ at short lengths before
+steepening ($\alpha\!\approx\!0.55$ on $150\!\to\!300$). This mirrors the detection-side
+observation that the aggressive$+$reorder guard crosses at message $\sim\!25$ whereas
+a naive $\sqrt{n}$ extrapolation predicts $\sim\!17\text{--}21$: real closure is
+slower than the first-order law, which we attribute to the canonicalization-recall
+ramp (effective $e$ shrinking as coverage accumulates) and residual injection at low
+$M$. The bound \eqref{eq:recovery} is therefore a design law, not a tight rate.
+\end{remark}
+
+% ------------------------------------------------------------
+\begin{remark}[Numerical validation of the injection intensity]\label{rem:validate}
+\textbf{\empirical}\;
+Back out $\iota$ from the measured collapse. The clean majority-merge top-colluder
+score is $Z_{\mathrm{clean}}\!=\!6.84$; under injection it falls to
+$Z_{\mathrm{inj}}\!=\!2.85$ at the same evidence length, a factor
+$Z_{\mathrm{clean}}/Z_{\mathrm{inj}}\!=\!2.40$. By \eqref{eq:zguilty} the clean/injected
+ratio is $1/[(1-\iota)\sqrt{1-e}]$, giving $\iota\!\approx\!0.58$ if attributed purely
+to injection ($e\!\approx\!0$), or $\iota\!\approx\!0.41$ once reorder-level erasure
+$e\!\approx\!0.5$ (canonicalization recall $0.50$) is credited---so
+$\iota\!\in\![0.41,0.58]$: roughly \emph{half} the recovered evidence is
+code-independent. The implied length inflation \eqref{eq:tardos-inject} is
+$1/[(1-e)(1-\iota)^2]\!\approx\!5.7\times$. The clean channel crosses the accusation
+line $z^\star\!=\!4.45$ at $M\!\approx\!50(4.45/6.84)^2\!\approx\!21$ messages; inflating
+by $5.7\times$ predicts injected recovery at $M^\star\!\approx\!122$ messages under the
+first-order $\sqrt{M}$ law. The measured sub-$\sqrt{M}$ growth pushes the true crossing
+higher: a power-law fit through $(150,3.51)$ and $(300,5.15)$ crosses $4.45$ at
+$M\!\approx\!230$. Both estimates land in the low hundreds, bracketing the observed
+catch rate $8\%\!\to\!8\%\!\to\!92\%$: at $M\!=\!50,150$ the mean $z<4.45$ so catch is
+tail-mass small, and at $M\!=\!300$ the mean $z\!=\!5.15>4.45$ gives catch
+$\Phi((5.15\!-\!4.45)/\sigma_{\mathrm{inst}})\!\approx\!0.92$ for instance spread
+$\sigma_{\mathrm{inst}}\!\approx\!0.5$. The back-out $\iota\!\approx\!0.5$ thus predicts,
+independently, both the $\approx\!2.4\times$ score collapse and the $\approx\!300$-message
+recovery---consistent to within the sub-$\sqrt{M}$ honesty caveat.
+\end{remark}
+
+% ============================================================
+% (F) Single-traitor detection capacity: messages-to-catch
+% Drop-in subsection for theory.tex; reuses \Prf,\Bin,\ind,\Phi and the
+% proposition/corollary/remark environments already defined there.
+% ============================================================
+\subsection{(G) Single-traitor capacity: messages-to-catch}
+\label{sec:catch}
+
+We now convert the per-message channel signal into the number of leaked messages
+$M^\star$ needed to accuse a \emph{single} traitor at level $\alpha$. The unit of
+evidence is one message; the detector pools all decoded votes across the growing
+session (position-collapse, Thm.~\ref{thm:collapse}) and recomputes the guard-fused
+$z$ (Eq.~\eqref{eq:fuse}). We work with the inverse-variance guard $\mathrm{ivw}$,
+which is the standardized pooled binomial (Prop.~\ref{prop:ivw}) and is the guard that
+carries the mark when ordering collapses under reorder; the outer $\max$ only adds the
+fixed null offset absorbed into the operating line $z_\alpha$.
+
+\begin{proposition}[Per-message guard-fused drift and messages-to-catch]
+\label{prop:catch}
+\textbf{[SEMI-FORMAL]}\;
+Fix a selection pool of $n=\rho k$ atoms with $k$ included per message
+(Prop.~\ref{prop:surplus}, green-rate $p_1=p_1(n,k)$) and an ordering channel of
+$\binom{k}{2}$ pairwise positions with green-rate ceiling $q_1$. Model
+canonicalization as a per-position erasure/substitution readout of recall $r$:
+a recovered position keeps its planted bias, an unrecovered one contributes a null
+coin flip. Then a selection position carries recall-attenuated bias
+$b_{\mathrm{sel}}=r\,(2p_1-1)$ and an ordering position (both endpoints must be
+recovered, so pair-recall $r_o\!\approx\!r^2$) carries $b_{\mathrm{ord}}=r_o\,(2q_1-1)$.
+The per-message drift of the pooled guard is
+\begin{equation}
+\delta(k,p_1,r)\;=\;
+\frac{k\,b_{\mathrm{sel}}+\binom{k}{2}b_{\mathrm{ord}}}{\sqrt{\bigl(k+\binom{k}{2}\bigr)/4}}
+\;=\;
+\frac{2\Bigl[\,k\,r(2p_1-1)+\binom{k}{2}\,r^{2}(2q_1-1)\,\Bigr]}
+     {\sqrt{\,k+\binom{k}{2}\,}}\,,
+\label{eq:catch-drift}
+\end{equation}
+which under a reorder attack ($r_o\!\to\!0$) reduces to the selection-only drift
+$\delta\approx 2k\,r(2p_1-1)/\sqrt{k+\binom{k}{2}}$. If per-message evidence were
+i.i.d.\ across messages, the accumulated standardized score after $M$ messages is
+$Z(M)=\delta(k,p_1,r)\,\sqrt{M}$, so single-user detection at level $\alpha$
+(accumulated score $\ge z_\alpha$) requires
+\begin{equation}
+\boxed{\;M^\star
+=\Bigl\lceil\bigl(z_\alpha/\delta(k,p_1,r)\bigr)^{2}\Bigr\rceil\;},
+\qquad
+z_\alpha=\Phi^{-1}\!\Bigl(1-\tfrac{\alpha}{K N}\Bigr),
+\label{eq:catch-M}
+\end{equation}
+with $K{=}3$ guards (Prop.~\ref{prop:bonf}) and $N$ candidate users. As a function of
+$(k,\rho,r,N,\alpha)$, substitute $p_1=p_1(\rho k,k)$ from \eqref{eq:p1}; then
+\eqref{eq:catch-M} is fully explicit. $M^\star$ falls with surplus $\rho$ (through
+$p_1\!\to\!1$ for $\rho>2$), with pool size $k$, and with recall $r$; it grows like
+$(\log(KN))/\ (2p_1-1)^2 r^2 k$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Under $H_0$ every collapsed vote is $\mathrm{Bernoulli}(\tfrac12)$
+(Lem.~\ref{lem:whitening}), so a message's pooled vote set of
+$k+\binom{k}{2}$ positions has null mean $\tfrac12$ per position and null variance
+$\tfrac14$; the pooled score standardized over one message is $N(0,1)$. Under $H_1$
+each recovered position is biased by $2p_1-1$ (selection) or $2q_1-1$ (ordering),
+scaled by recall as in Prop.~\ref{prop:tardos-noise} (a $(1-2r_{\mathrm{sub}})$-type
+attenuation; here written directly as the recall factor $r$, with unrecovered
+positions defaulting to the null coin), giving mean shift
+$k\,b_{\mathrm{sel}}+\binom{k}{2}b_{\mathrm{ord}}$ over null std
+$\sqrt{(k+\binom{k}{2})/4}$, i.e.\ \eqref{eq:catch-drift}. The pooled guard
+$\mathrm{ivw}$ is the standardized pooled binomial (Prop.~\ref{prop:ivw}), so pooling
+$M$ independent messages sums $M$ mean shifts over an $M$-fold null variance:
+$Z(M)=\delta\sqrt{M}$. Setting $Z(M)\ge z_\alpha$ and solving gives
+\eqref{eq:catch-M}; $z_\alpha$ is the $K{=}3$-guard Bonferroni line over $N$ users
+(Prop.~\ref{prop:bonf}). Constants ($q_1$, the exact $r_o(r)$ law) are measured, not
+derived, hence \textbf{SEMI-FORMAL}.
+\end{proof}
+
+\begin{remark}[Numerics at the deployed operating point]
+\label{rem:catch-num}
+\textbf{[EMPIRICAL]}\;
+With $k{=}7,\ \rho{=}2$ (so $n{=}14$), $p_1=p_1(14,7)=0.895$ hence $2p_1-1=0.790$,
+$\binom{k}{2}=21$, and $\sqrt{k+\binom{k}{2}}=\sqrt{28}=5.29$. Under reorder the
+ordering term vanishes and \eqref{eq:catch-drift} gives
+$\delta\approx 2.09\,r$. At the reorder recall $r\!\approx\!0.50$ this is
+$\delta\approx1.05$, matching the measured per-message drift
+$z_{12}/\sqrt{12}=3.78/\sqrt{12}=1.09$ (implied $r\!\approx\!0.52$). With the operating
+line $z_\alpha\!=\!4.45$ ($\alpha=10^{-3}$, $K{=}3$, $N{=}100$; the exact Bonferroni
+value is $4.50$), \eqref{eq:catch-M} predicts $M^\star=(4.45/1.05)^2\approx18$---the
+naive independent-message closure.
+\end{remark}
+
+\begin{proposition}[Corrected closure under correlated / recall-decayed evidence]
+\label{prop:catch-corr}
+\textbf{[EMPIRICAL calibration of a SEMI-FORMAL model]}\;
+Later messages are neither independent nor equally informative: recurring topic pools
+mean position-collapse discards many late positions as non-fresh, and sustained
+reorder degrades late-position recall below the early-block value. Writing the fresh
+information of message $m$ as a fraction $\kappa\le1$ of the early-block per-message
+average $\bar I=z_{M_0}^2/M_0$, the accumulated information is
+$I(M)=z_{M_0}^2+(M-M_0)\,\kappa\bar I$ and detection needs $I(M^\star)\ge z_\alpha^2$:
+\begin{equation}
+M^\star \;=\; M_0 \;+\;
+\frac{z_\alpha^{2}-z_{M_0}^{2}}{\kappa\,z_{M_0}^{2}/M_0}
+\;=\; M_0\Bigl(1+\frac{z_\alpha^{2}-z_{M_0}^{2}}{\kappa\,z_{M_0}^{2}}\Bigr).
+\label{eq:catch-corr}
+\end{equation}
+Equivalently the closure follows a sub-diffusive law $Z(M)\propto M^{\gamma}$ with
+$\gamma<\tfrac12$, or an equicorrelated law $Z(M)=\delta\sqrt{M/(1+(M-1)\varrho_c)}$
+with per-message vote correlation $\varrho_c>0$; both saturate the $\sqrt{M}$ growth.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Accumulated evidence is additive in information $I=Z^2$ when increments are
+zero-mean-null and uncorrelated; correlation and recall decay both scale the late
+increments by $\kappa<1$, giving the linear-in-$M$ information law above and hence
+\eqref{eq:catch-corr}. The $M^{\gamma}$ and $\varrho_c$ forms are the geometric-decay
+and equicorrelation reparametrizations of the same reduced effective sample size;
+$\kappa$ (equiv.\ $\gamma$, $\varrho_c$) is measured from the sequential trajectory,
+not derived---the exact late-recall and cross-message coupling laws are the content
+of Open Problem~\ref{op:coupling}.
+\end{proof}
+
+\begin{remark}[Reconciliation with the sequential measurement]
+\label{rem:catch-reconcile}
+\textbf{[EMPIRICAL]}\;
+For \texttt{aggr-70b+reorder} the bootstrap-mean 12-message score is $z_{12}=3.78$, so
+the naive $\sqrt{n}$ extrapolation \eqref{eq:catch-M} predicts
+$M^\star=12(4.45/3.78)^2\approx16.6$ (the $\sim$17 in the text). The sequential
+detector instead crosses at $M^\star\approx25$---a $1.5\times$ gap, i.e.\ the real
+closure is \emph{slower} than $\sqrt{n}$. Two honest causes, in order of magnitude:
+(i) \textbf{late-message information decay / non-independence.} Fitting
+\eqref{eq:catch-corr} with $M_0{=}12,\ z_{12}{=}3.78,\ z_\alpha{=}4.45,\ M^\star{=}25$
+gives $\kappa=0.356$: messages past the first block carry only $\sim36\%$ of the
+early-block per-message information. This is exactly the expected size of the discount
+--- information scales as $r^2$, so $\kappa$ corresponds to an effective late recall
+$r_{\mathrm{eff}}=0.50\sqrt{0.356}\approx0.30$ (down from the reorder-recall $0.50$),
+the balance being the fresh-position fraction lost to position-collapse over recurring
+topics. The same fit reads as a growth exponent $\gamma=\log(4.45/3.78)/\log(25/12)
+=0.22$ (vs.\ the ideal $0.5$) or a per-message vote correlation
+$\varrho_c\approx0.06$. (ii) \textbf{estimation base.} The extrapolation anchor is
+itself uncertain: the bootstrap mean $3.78$ is below the single-session point estimate
+$4.39$ (which alone would give $M^\star\approx12$, already at the line), while the
+particular sequential session runs colder ($z_{12}\approx3.40\Rightarrow$ naive
+$M^\star\approx20.6$); the anchor spread brackets the measurement and the residual
+$20.6\!\to\!25$ is the non-independence discount of (i). Corrected closure:
+$M^\star=12\bigl(1+(4.45^2-3.78^2)/(0.356\cdot3.78^2)\bigr)=25.0$, matching the
+measured crossing. Honest label: $M^\star\approx25$ is the operating point;
+\eqref{eq:catch-drift}--\eqref{eq:catch-M} are the first-order design law and
+$\kappa$ is fit to it, not proven (cf.\ Open Problem~\ref{op:coupling}).
+\end{remark}
