@@ -12,7 +12,10 @@ accelerate>=1.1
 matplotlib>=3.7
 
 
+# This mirrors the `experiments` extra in pyproject.toml; `pip install -e ".[experiments]"`
+# installs the same set plus the colophon package itself (the recommended path).
+#
 # Note: LLM generation/attacks call OpenRouter over stdlib urllib (no extra dep).
 # Set OPENROUTER_API_KEY in a .env file (see .env.example) to run generation.
-# Pure-analysis scripts (e.g. realtext_v2_largenull.py, realtext_v2_ci.py) need
-# only numpy and run without an API key.
+# Pure-simulation scripts (e.g. experiments/family_wise_error.py,
+# experiments/confidence_intervals.py) need only numpy and run without an API key.

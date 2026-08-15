@@ -31,6 +31,16 @@ paper/*.out
 paper/*.toc
 paper/main.txt
 
+# Python packaging + test caches
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+.pytest_cache/
+
+# Experiment figures regenerated at the repo root (curated copies live in figures/)
+/*.png
+
 # OS
 .DS_Store
 Thumbs.db

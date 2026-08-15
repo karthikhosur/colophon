@@ -9,11 +9,11 @@ a signature that survives paraphrase.**
 
 This repository is the code and data supplement for the paper
 *Colophon: Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase*
-(Karthik Hosur, 2026). It contains a self-contained library
-(`colophon.py`), the full experiment suite behind every figure in the paper,
-and the paper source and PDF.
+(Karthik Hosur, 2026). It contains an installable library
+(the `colophon` package under `src/`), the full experiment suite behind every
+figure in the paper, and the paper source and PDF.
 
-> **▶ Try it:** `python demo_colophon.py` runs the library end-to-end — enroll
+> **▶ Try it:** `python examples/quickstart.py` runs the library end-to-end — enroll
 > users, generate a watermarked answer, paraphrase the leak, and trace it back
 > (needs an OpenRouter/OpenAI-compatible key in `.env`). Pure-simulation scripts
 > (marked ⚙️ below) run with no key at all.
@@ -73,7 +73,9 @@ from multi-seed resampling; accusation line z = 4.45:
 ## Quickstart (the library)
 
 ```bash
-pip install -r requirements.txt
+pip install -e .                 # library API — needs only numpy
+# to run detection on real (paraphrased) text, or reproduce the experiments:
+pip install -e ".[experiments]"  # + sentence-transformers, torch, matplotlib, datasets
 ```
 
 ```python
@@ -101,68 +103,80 @@ wm.verify(leaked_texts, user_id=7)       # -> is_match, z, ...
 Key methods: `add_atoms`, `select_diverse` (k-center pools), `generate`,
 `recover_atoms`, `accuse`, `verify`, `calibrate_threshold`. The detector uses
 position-collapse scoring and adaptive guarded fusion (both derived in the paper),
-with a K=3 Bonferroni threshold. See `demo_colophon.py` for an end-to-end run.
+with a K=3 Bonferroni threshold. See `examples/quickstart.py` for an end-to-end run.
 
 ## Repository layout
 
 ```
-colophon.py            The library: add_atoms / generate / accuse / verify
-demo_colophon.py       End-to-end library demo (needs an LLM via .env)
+src/colophon/            The installable library  (pip install -e .)
+├── watermark.py           Colophon: add_atoms / generate / accuse / verify
+├── ordering.py            Ordering channel + exact-null tests
+├── selection.py           Selection channel + surplus curve
+├── tardos.py              Collusion-resistant Tardos codes
+└── bridge.py              Real-text pipeline: LLM client, embedder, atom library
 
-ordering_channel.py         Ordering channel + exact-null tests
-selection_channel.py        Selection channel + surplus curve
-tardos_fingerprint.py       Collusion-resistant Tardos codes
-realtext_bridge.py          Real-text pipeline: LLM client, embedder, atom library
+experiments/             One script per paper result (see the table below)
+├── attacks.py            ┐ shared building blocks the other experiments import
+├── pipeline.py           │  (the improved detector, attack ladder, real-data
+├── real_data.py          │  loader, k-center pools) — also runnable on their own
+└── diverse_pools.py      ┘
+examples/quickstart.py   End-to-end library demo (needs an LLM via .env)
+scripts/build_report.py  Renders docs/report.html from the committed figures
+tests/                   Offline smoke tests (pytest) — no network, no model
 
-realtext_*.py               Experiments (see the reproduction table below)
-build_report.py             Renders the summary report page
-
-paper/                      LaTeX source + compiled main.pdf (27 pp)
-figures/                    All figures used in the paper (*.png)
-results/                    Cached numeric results for every experiment (*.json)
-docs/                       Supplementary rendered report
+paper/                   LaTeX source + compiled main.pdf (27 pp)
+figures/                 All figures used in the paper (*.png)
+results/                 Cached numeric results for every experiment (*.json)
+docs/                    Supplementary rendered report
 ```
 
-All Python lives at the top level (flat imports) so every script runs as-is.
+The library installs as the `colophon` package; experiments import it plus their
+sibling helpers, so run them from the repo root (`python experiments/<name>.py`).
 
 ## Reproducing the experiments
 
 ```bash
-cp .env.example .env        # add your OpenRouter (or any OpenAI-compatible) key
-python realtext_attack_sweep.py   # e.g. the break-point + null-calibration figure
+pip install -e ".[experiments]"
+cp .env.example .env                 # add your OpenRouter (or OpenAI-compatible) key
+python experiments/survival.py       # first real-text survival (§6.1)
 ```
 
 Scripts cache LLM responses under `realtext_cache/` (git-ignored), so reruns are
-cheap. **Pure-simulation scripts need no API key.** Each writes a `*.png` to the
-root and a `*_results.json` to the cache (snapshots are committed under
-`results/` and `figures/`).
+cheap. **Pure-simulation scripts (⚙️) need no API key.** Each writes a `*.png` to
+the repo root and a `*_results.json` to the cache (curated snapshots are committed
+under `figures/` and `results/`).
 
-| Script | Produces | Paper |
+| Experiment | Produces | Paper |
 |---|---|---|
-| `realtext_experiment.py` | first real-text survival | §6.1, Fig. 1 |
-| `realtext_attack_sweep.py` | break point + position-collapse null | §6.2–6.3 |
-| `realtext_fidelity.py` | attacker's-dilemma (evasion vs. quality) | §6.5, Fig. 3 |
-| `realtext_realdata.py` | real human tips (LifeProTips) | §6.5 |
-| `realtext_v3.py` | stacked system + sequential closure | §6.4–6.5, Fig. 6 |
-| `realtext_v2_ci.py` ⚙️ | multi-seed confidence intervals (Table 2) | §6.5 |
-| `realtext_v2_largenull.py` ⚙️ | family-wise error to 10⁶ users | §6.6, Fig. 4 |
-| `realtext_v2_oracle.py` | oracle-recognizer ablation | §6.7, Fig. 5 |
-| `realtext_v2_rtt.py` | round-trip translation attack | §6.8 |
-| `realtext_v2_applicability.py` | ~57% addressable traffic | §6.9 |
-| `realtext_v2_semstamp.py` | SemStamp baseline (head-to-head) | §6.10 |
-| `realtext_v2_tokenwm.py` | token green-list baseline (gpt2) | §6.10 |
-| `realtext_v2_quality.py` | generation quality tax | §6.11 |
-| `realtext_v2_lowtax.py` | quality-tax mitigation | §6.11 |
-| `realtext_v2_collusion_inject.py` | collusion under injection | §6.12 |
-| `realtext_v2_domain.py` | multi-domain + held-out attacker | §6.13 |
-| `realtext_v2_pool.py` | pool-confidentiality attack | §6.14 |
-| `realtext_v2_adaptive.py` | adaptive feedback leaker | §6.15 |
-| `realtext_v2_diverse.py` | k-center distinct atom pools | §6.4 |
-| `realtext_v2_fusion.py` | adaptive guarded fusion + repetition code | §6.4 |
-| `realtext_v2_stronger_recognizer.py` | bge-large / e5-large frontier | §6.4 |
-| `realtext_v2_xenc.py` | cross-encoder match verification | §6.4 |
+| `survival.py` | first real-text survival | §6.1, Fig. 1 |
+| `attacks.py` | attack ladder (shared) + break point + position-collapse null | §6.2–6.3 |
+| `fidelity.py` | attacker's-dilemma (evasion vs. quality) | §6.5, Fig. 3 |
+| `real_data.py` | real human tips (LifeProTips) — shared loader | §6.5 |
+| `stacked_system.py` | stacked system + sequential closure | §6.4–6.5, Fig. 6 |
+| `confidence_intervals.py` ⚙️ | multi-seed confidence intervals (Table 2) | §6.5 |
+| `family_wise_error.py` ⚙️ | family-wise error to 10⁶ users | §6.6, Fig. 4 |
+| `oracle_ablation.py` | oracle-recognizer ablation | §6.7, Fig. 5 |
+| `round_trip_translation.py` | round-trip translation attack | §6.8 |
+| `applicability.py` | ~57% addressable traffic | §6.9 |
+| `baseline_semstamp.py` | SemStamp baseline (head-to-head) | §6.10 |
+| `baseline_token_greenlist.py` | token green-list baseline (gpt2) | §6.10 |
+| `quality_tax.py` | generation quality tax | §6.11 |
+| `quality_tax_mitigation.py` | quality-tax mitigation | §6.11 |
+| `collusion_injection.py` ⚙️ | collusion under injection | §6.12 |
+| `multi_domain.py` | multi-domain + held-out attacker | §6.13 |
+| `pool_confidentiality.py` | pool-confidentiality attack | §6.14 |
+| `adaptive_leaker.py` | adaptive feedback leaker | §6.15 |
+| `diverse_pools.py` | k-center distinct atom pools — shared | §6.4 |
+| `guarded_fusion.py` | adaptive guarded fusion + repetition code | §6.4 |
+| `stronger_recognizer.py` | bge-large / e5-large frontier | §6.4 |
+| `cross_encoder.py` | cross-encoder match verification | §6.4 |
 
 ⚙️ = pure simulation, no API key required.
+
+Three further exploratory scripts sit alongside these but are not tied to a paper
+figure: `detector_calibration.py` (per-embedder confidence calibration),
+`embedder_sweep.py` (canonicalizer strength sweep), and `sequential_closure.py`
+(anytime-valid message-count closure on real data).
 
 ## The paper
 

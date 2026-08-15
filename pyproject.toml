@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colophon-watermark"
+version = "1.0.0"
+description = "Content-channel watermarking for per-user traitor tracing in LLM chatbot text that survives paraphrase."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Karthik Hosur", email = "karthik@talentmicro.com" }]
+keywords = [
+    "watermarking", "traitor-tracing", "fingerprinting", "llm",
+    "paraphrase-robust", "tardos-codes", "content-provenance",
+]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# The library's public API (colophon.Colophon and detection) needs only numpy.
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+# Real-text detection (embedding canonicalizer) — the paraphrase-recovery path.
+realtext = ["sentence-transformers>=2.7", "torch>=2.0"]
+# Everything needed to reproduce the paper's experiments and figures.
+experiments = [
+    "sentence-transformers>=2.7",
+    "torch>=2.0",
+    "transformers>=4.40",
+    "datasets>=2.19",
+    "accelerate>=1.1",
+    "matplotlib>=3.7",
+]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Repository = "https://github.com/karthikhosur/colophon"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
