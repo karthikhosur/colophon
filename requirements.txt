@@ -1,4 +1,4 @@
-# Core (required for the chatwatermark library detection/analysis paths)
+# Core (required for the colophon library detection/analysis paths)
 numpy>=1.24
 
 # Embedding canonicalizer (required for real-text detection; ~CPU-friendly)

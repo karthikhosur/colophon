@@ -1,5 +1,5 @@
 """
-End-to-end demo of the chatwatermark library against a real LLM.
+End-to-end demo of the colophon library against a real LLM.
 
 Enrolls 100 users, generates a watermarked multi-message session for one of
 them via plan-then-write (OpenRouter), heavy-paraphrases every message
