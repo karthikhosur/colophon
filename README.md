@@ -11,12 +11,12 @@ This repository is the code and data supplement for the paper
 *Colophon: Per-User Traitor Tracing for Chatbot Text that Survives Paraphrase*
 (Karthik Hosur, 2026). It contains a self-contained library
 (`colophon.py`), the full experiment suite behind every figure in the paper,
-the paper source and PDF, and an interactive browser demo.
+and the paper source and PDF.
 
-> **▶ Test it:** `streamlit run demo/app.py` runs the **real** library on real LLM
-> text — enroll users, generate a watermarked answer, paraphrase the leak, and
-> trace it back (needs an API key). For a zero-setup **concept visualizer**, open
-> [`demo/index.html`](demo/index.html) in any browser. See [`demo/`](demo/).
+> **▶ Try it:** `python demo_colophon.py` runs the library end-to-end — enroll
+> users, generate a watermarked answer, paraphrase the leak, and trace it back
+> (needs an OpenRouter/OpenAI-compatible key in `.env`). Pure-simulation scripts
+> (marked ⚙️ below) run with no key at all.
 
 ---
 
@@ -120,7 +120,6 @@ build_report.py             Renders the summary report page
 paper/                      LaTeX source + compiled main.pdf (27 pp)
 figures/                    All figures used in the paper (*.png)
 results/                    Cached numeric results for every experiment (*.json)
-demo/                       Interactive browser demo (index.html) + notes
 docs/                       Supplementary rendered report
 ```
 
